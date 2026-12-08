@@ -1,0 +1,615 @@
+// Pliability-style randomized guided stretching session engine, hold-loop mapper, and Web Audio singing-bowl coach.
+
+// Natural Pliability posture progression so you never bounce awkwardly up and down off the mat
+const FLOW_ORDER = {
+  "Standing": 0,
+  "Kneeling": 1,
+  "Lunges & hips": 2,
+  "Saddles": 3,
+  "Seated": 4,
+  "Lying down": 5,
+};
+
+const FOCUS_FILTERS = {
+  full: () => true,
+  hips: (e) => ["Lunges & hips", "Saddles"].includes(e.family) || ["frog", "figure4", "happy_baby", "seated_straddle", "bound_angle", "half_seated_frog", "single_leg_fold", "seated_cross_shin", "down_dog", "wide_down_dog", "standing_fold"].includes(e.id),
+  upper: (e) => ["childs_shoulders", "puppy_dog", "wrist_leans", "flipped_palm", "thread_needle", "thread_flat_needle", "double_flat_needle", "twisted_cross", "rack", "eagle", "archer", "saddle_archer", "standing_half_moon"].includes(e.id),
+  spine: (e) => ["childs_pose", "cat_pose", "cow_pose", "thread_needle", "supine_twist", "double_knee_twist", "banana", "sphinx", "cross_body_twist", "standing_fold", "standing_half_moon", "down_dog"].includes(e.id),
+  recovery: (e) => ["Lying down", "Seated"].includes(e.family) || ["childs_pose", "puppy_dog", "pigeon", "frog"].includes(e.id),
+};
+
+// Group closely related pose variations so a single 20-min session stays diverse (no 3 lizards in one routine!)
+function poseCluster(id) {
+  if (id.includes("lizard")) return "lizard";
+  if (id.includes("dragon") || id === "fragon") return "dragon";
+  if (id.includes("saddle")) return "saddle";
+  if (id.includes("childs")) return "childs";
+  if (id.includes("down_dog")) return "down_dog";
+  if (id.includes("needle")) return "needle";
+  if (id.includes("twist")) return "twist";
+  if (id === "cat_pose" || id === "cow_pose") return "cat_cow";
+  if (id === "wrist_leans" || id === "flipped_palm") return "wrists";
+  return id;
+}
+
+export function findHoldWindow(ex) {
+  const ph = ex.phases || [];
+  if (!ph.length) return { start: ex.duration * 0.25, end: ex.duration * 0.75, label: "Hold" };
+  const hold = ph.reduce((best, p) => ((p.end - p.start) > (best.end - best.start) ? p : best), ph[0]);
+  return { start: hold.start, end: hold.end, label: hold.label };
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const LEVEL_ALLOW = {
+  gentle: new Set(["gentle"]),
+  balanced: new Set(["gentle", "moderate"]),
+  full: new Set(["gentle", "moderate", "deep"]),
+};
+
+export function filterBySafety(exercises, { intensity = "gentle", kneeFriendly = false } = {}) {
+  const allow = LEVEL_ALLOW[intensity] || LEVEL_ALLOW.gentle;
+  return exercises.filter((e) => {
+    if (!allow.has(e.level || "moderate")) return false;
+    if (kneeFriendly && e.kneeFriendly === false) return false;
+    return true;
+  });
+}
+
+/**
+ * Generate a Pliability-style randomized session of ~targetMinutes (default 20 min),
+ * filtered for joint safety (default: Gentle), with 2-3 min holds, ordered naturally through postures,
+ * ending with a calm Breathing Meditation rebound on 15+ min sessions.
+ */
+export function generateSession(exercises, { targetMinutes = 20, focus = "full", intensity = "gentle", kneeFriendly = false } = {}) {
+  const targetSec = targetMinutes * 60;
+  const filterFn = FOCUS_FILTERS[focus] || FOCUS_FILTERS.full;
+  const breathing = exercises.find((e) => e.id === "breathing");
+  const safeAll = filterBySafety(exercises, { intensity, kneeFriendly });
+  let pool = safeAll.filter((e) => e.id !== "breathing" && filterFn(e));
+  // If a narrow focus + kneeFriendly combo has fewer than 4 exercises, gently broaden within safeAll
+  if (pool.length < 4) {
+    const extra = safeAll.filter((e) => e.id !== "breathing" && !pool.some((p) => p.id === e.id));
+    pool = [...pool, ...extra];
+  }
+
+  const includeRebound = !!breathing && targetMinutes >= 15;
+  const reboundSec = includeRebound ? (targetMinutes >= 20 ? 120 : 90) : 0;
+  const workBudget = Math.max(300, targetSec - reboundSec);
+
+  const chosen = [];
+  const usedIds = new Set();
+  const clusterCounts = {};
+  const famCounts = {};
+  let accSec = 0;
+
+  const shuffled = shuffleArr(pool);
+  const candidates = () => shuffled.filter((e) => !usedIds.has(e.id));
+
+  let guard = 0;
+  while (accSec < workBudget - 75 && guard++ < 80) {
+    const rem = workBudget - accSec;
+    const avail = candidates();
+    if (!avail.length) break;
+
+    const scored = avail.map((e) => {
+      const cl = poseCluster(e.id);
+      const cPen = (clusterCounts[cl] || 0) * 10;
+      const fPen = focus === "full" ? (famCounts[e.family] || 0) * 3 : 0;
+      const sizePen = e.sided && rem < 185 ? 8 : 0;
+      return { e, score: cPen + fPen + sizePen + Math.random() * 2.5 };
+    });
+    scored.sort((a, b) => a.score - b.score);
+    const pick = scored[0].e;
+
+    let perSideSec;
+    if (pick.sided) {
+      const opts = rem >= 260 ? [90, 120] : [90];
+      perSideSec = pickRandom(opts);
+      const totalPair = perSideSec * 2 + 12;
+      if (accSec + totalPair > workBudget + 75 && chosen.length >= 3) {
+        const uni = avail.find((x) => !x.sided && (clusterCounts[poseCluster(x.id)] || 0) === 0);
+        if (uni) {
+          const d = Math.max(120, Math.min(180, Math.round(rem / 30) * 30));
+          chosen.push({ ex: uni, perSideSec: d });
+          usedIds.add(uni.id);
+          accSec += d + 15;
+          break;
+        }
+      }
+      chosen.push({ ex: pick, perSideSec });
+      accSec += totalPair + 15;
+    } else {
+      const opts = [120, 150, 180];
+      perSideSec = pickRandom(opts);
+      if (rem < 165) perSideSec = 120;
+      else if (rem < 195) perSideSec = 150;
+      chosen.push({ ex: pick, perSideSec });
+      accSec += perSideSec + 15;
+    }
+
+    usedIds.add(pick.id);
+    const cl = poseCluster(pick.id);
+    clusterCounts[cl] = (clusterCounts[cl] || 0) + 1;
+    famCounts[pick.family] = (famCounts[pick.family] || 0) + 1;
+  }
+
+  chosen.sort((a, b) => (FLOW_ORDER[a.ex.family] ?? 3) - (FLOW_ORDER[b.ex.family] ?? 3));
+
+  if (includeRebound) {
+    chosen.push({ ex: breathing, perSideSec: reboundSec, isRebound: true });
+  }
+
+  const meta = FOCUS_META[focus] || FOCUS_META.full;
+  return buildSessionPlan(chosen, targetMinutes, focus, { intensity, kneeFriendly, title: meta.title });
+}
+
+/**
+ * Expand high-level exercise items into concrete sequential steps (splitting bilateral exercises into Right -> Switch -> Left).
+ * Uses unhurried 15s pose transitions / 12s side switches for comfortable floor transitions.
+ */
+export function buildSessionPlan(items, targetMinutes, focus, opts = {}) {
+  const steps = [];
+  items.forEach((item, groupIdx) => {
+    const { ex, perSideSec, isRebound } = item;
+    if (ex.sided) {
+      steps.push({
+        groupIdx, ex, side: "R", duration: perSideSec, transitionBefore: groupIdx === 0 ? 0 : 15,
+        transitionLabel: groupIdx === 0 ? "" : `Up next · ${ex.title}`, isRebound: !!isRebound,
+      });
+      steps.push({
+        groupIdx, ex, side: "L", duration: perSideSec, transitionBefore: 12,
+        transitionLabel: `Switch sides · ${ex.title} (Left)`, isRebound: !!isRebound,
+      });
+    } else {
+      steps.push({
+        groupIdx, ex, side: "", duration: perSideSec, transitionBefore: groupIdx === 0 ? 0 : 15,
+        transitionLabel: groupIdx === 0 ? "" : (isRebound ? "Final Rebound · Breathing" : `Up next · ${ex.title}`),
+        isRebound: !!isRebound,
+      });
+    }
+  });
+  const totalSec = steps.reduce((s, st) => s + st.duration + st.transitionBefore, 0);
+  return {
+    items, steps, totalSec, targetMinutes, focus,
+    intensity: opts.intensity || "gentle",
+    kneeFriendly: !!opts.kneeFriendly,
+    title: opts.title || (FOCUS_META[focus]?.title || "Daily Mobility Flow"),
+    programId: opts.programId || null,
+  };
+}
+
+export function swapSessionItem(plan, itemIdx, allExercises) {
+  const curItem = plan.items[itemIdx];
+  if (!curItem) return plan;
+  const used = new Set(plan.items.map((x) => x.ex.id));
+  const filterFn = FOCUS_FILTERS[plan.focus] || FOCUS_FILTERS.full;
+  const safeAll = filterBySafety(allExercises, { intensity: plan.intensity, kneeFriendly: plan.kneeFriendly });
+  let pool = safeAll.filter((e) => !used.has(e.id) && e.id !== "breathing" && filterFn(e) && e.sided === curItem.ex.sided);
+  if (!pool.length) pool = safeAll.filter((e) => !used.has(e.id) && e.id !== "breathing");
+  if (!pool.length) pool = allExercises.filter((e) => !used.has(e.id) && e.id !== "breathing");
+  if (!pool.length) return plan;
+  const replacement = pickRandom(pool);
+  const nextItems = plan.items.slice();
+  const nextPerSide = replacement.sided ? Math.min(120, Math.max(90, curItem.perSideSec)) : Math.max(120, Math.min(180, curItem.perSideSec));
+  nextItems[itemIdx] = { ex: replacement, perSideSec: nextPerSide, isRebound: curItem.isRebound };
+  return buildSessionPlan(nextItems, plan.targetMinutes, plan.focus, {
+    intensity: plan.intensity, kneeFriendly: plan.kneeFriendly, title: plan.title, programId: plan.programId,
+  });
+}
+
+// Curated Senior-Friendly & Pliability-Style Guided Programs
+export const PROGRAMS = [
+  {
+    id: "gentle_morning",
+    title: "Gentle Morning Wake-Up",
+    tag: "Knee-Friendly · Standing & Seated",
+    desc: "Ease morning stiffness in your spine, shoulders, and hamstrings without kneeling on the floor.",
+    kneeFriendly: true,
+    level: "gentle",
+    poses: [
+      ["standing_half_moon", 90],
+      ["standing_fold", 120],
+      ["bear", 120],
+      ["eagle", 90],
+      ["rack", 120],
+      ["breathing", 120],
+    ],
+  },
+  {
+    id: "happy_hips",
+    title: "Happy Hips & Lower Back",
+    tag: "Knee-Friendly · Gentle Floor Relief",
+    desc: "Unwind tight hips, glutes, and lower back tension with slow, supported seated and lying holds.",
+    kneeFriendly: true,
+    level: "gentle",
+    poses: [
+      ["bound_angle", 150],
+      ["seated_cross_shin", 90],
+      ["figure4", 120],
+      ["double_knee_twist", 120],
+      ["happy_baby", 120],
+      ["breathing", 120],
+    ],
+  },
+  {
+    id: "posture_reset",
+    title: "Posture & Shoulder Relief",
+    tag: "Knee-Friendly · Upper Body & Neck",
+    desc: "Open rounded shoulders, tight chest muscles, and stiff upper backs from sitting or reading.",
+    kneeFriendly: true,
+    level: "gentle",
+    poses: [
+      ["standing_half_moon", 90],
+      ["eagle", 90],
+      ["archer", 90],
+      ["rack", 150],
+      ["sphinx", 150],
+      ["banana", 90],
+      ["breathing", 120],
+    ],
+  },
+  {
+    id: "zero_knee_full",
+    title: "Zero-Knee Full Body Flow",
+    tag: "100% Knee-Safe · 20 Min Complete",
+    desc: "A full head-to-toe mobility routine designed specifically for sensitive knees — zero kneeling.",
+    kneeFriendly: true,
+    level: "gentle",
+    poses: [
+      ["standing_half_moon", 90],
+      ["standing_fold", 150],
+      ["single_leg_fold", 90],
+      ["cross_body_twist", 90],
+      ["figure4", 120],
+      ["supine_twist", 90],
+      ["breathing", 120],
+    ],
+  },
+  {
+    id: "evening_unwind",
+    title: "Evening Wind-Down & Sleep",
+    tag: "Knee-Friendly · All Lying Down",
+    desc: "Slow nervous-system down-regulation on your back before bed. Long exhales, zero strain.",
+    kneeFriendly: true,
+    level: "gentle",
+    poses: [
+      ["banana", 90],
+      ["figure4", 120],
+      ["double_knee_twist", 120],
+      ["happy_baby", 150],
+      ["breathing", 180],
+    ],
+  },
+  {
+    id: "spine_mobility",
+    title: "Supple Spine & Core Flow",
+    tag: "Balanced · Cushioned Knees",
+    desc: "Gentle Cat-Cow, Thread the Needle, and supported twists to keep your back feeling young.",
+    kneeFriendly: false,
+    level: "gentle",
+    poses: [
+      ["cat_pose", 120],
+      ["cow_pose", 120],
+      ["thread_needle", 90],
+      ["childs_pose", 150],
+      ["sphinx", 120],
+      ["double_knee_twist", 120],
+      ["breathing", 120],
+    ],
+  },
+];
+
+export function buildProgramPlan(programId, exercises) {
+  const prog = PROGRAMS.find((p) => p.id === programId);
+  if (!prog) return generateSession(exercises);
+  const items = [];
+  for (const [id, perSideSec] of prog.poses) {
+    const ex = exercises.find((e) => e.id === id);
+    if (ex) items.push({ ex, perSideSec, isRebound: id === "breathing" });
+  }
+  const mins = Math.round(items.reduce((s, it) => s + (it.ex.sided ? it.perSideSec * 2 : it.perSideSec), 0) / 60);
+  return buildSessionPlan(items, mins, "full", {
+    intensity: prog.level,
+    kneeFriendly: prog.kneeFriendly,
+    title: prog.title,
+    programId: prog.id,
+  });
+}
+
+export function buildSinglePosePlan(ex, perSideSec = 120) {
+  return buildSessionPlan([{ ex, perSideSec, isRebound: false }], Math.round((ex.sided ? perSideSec * 2 : perSideSec) / 60), "full", {
+    intensity: ex.level || "gentle",
+    kneeFriendly: !!ex.kneeFriendly,
+    title: `${ex.title} Practice`,
+  });
+}
+
+/**
+ * Maps an extended 2-3 minute Pliability pose timer (elapsedSec in [0, totalPoseSec])
+ * onto the clip's Entry -> Breathing Hold Loop -> Exit timeline!
+ */
+export function mapPoseTimeToClipTime(ex, elapsedSec, totalPoseSec) {
+  const hold = findHoldWindow(ex);
+  const dur = ex.duration || 20;
+  const entryDur = Math.max(1.5, hold.start);
+  const exitDur = Math.max(1.5, dur - hold.end);
+
+  if (totalPoseSec <= entryDur + exitDur + 1) {
+    const t = Math.min(dur - 0.01, (elapsedSec / Math.max(totalPoseSec, 0.1)) * dur);
+    return { clipTime: t, stage: "hold", holdProgress: elapsedSec / Math.max(totalPoseSec, 0.1) };
+  }
+
+  if (elapsedSec < entryDur) {
+    return { clipTime: elapsedSec, stage: "entry", holdProgress: 0 };
+  }
+
+  const exitStart = totalPoseSec - exitDur;
+  if (elapsedSec >= exitStart) {
+    const exEl = elapsedSec - exitStart;
+    return { clipTime: Math.min(dur - 0.01, hold.end + exEl), stage: "exit", holdProgress: 1 };
+  }
+
+  // Deep extended hold: gently ping-pong slowly inside the middle of the hold window (subtle breathing motion!)
+  const holdBudget = exitStart - entryDur;
+  const hEl = elapsedSec - entryDur;
+  const pad = Math.min(0.8, (hold.end - hold.start) * 0.12);
+  const a = hold.start + pad;
+  const b = Math.max(a + 0.5, hold.end - pad);
+  const span = b - a;
+  // Smooth cosine breathing oscillation (~10s half-cycle) so the figure breathes calmly inside the hold
+  const phase = (hEl / Math.max(span * 2.2, 8.0)) * Math.PI;
+  const u = 0.5 - 0.5 * Math.cos(phase);
+  return { clipTime: a + u * span, stage: "hold", holdProgress: hEl / Math.max(holdBudget, 0.1) };
+}
+
+export function formatClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+/**
+ * Pure Web Audio Tibetan singing-bowl chimes + optional calm SpeechSynthesis voice cues.
+ */
+export class SoundCoach {
+  constructor() {
+    this.chimesOn = true;
+    this.voiceOn = true; // Default ON for eyes-free mat/TV sessions
+    this.ctx = null;
+    this._voice = null;
+  }
+
+  _ensureCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  /** Call synchronously inside a user tap/click so iOS Safari & AirPlay TV speakers play reliably. */
+  unlock() {
+    const ctx = this._ensureCtx();
+    if (ctx) {
+      try {
+        const b = ctx.createBuffer(1, 1, 22050);
+        const s = ctx.createBufferSource();
+        s.buffer = b;
+        s.connect(ctx.destination);
+        s.start(0);
+      } catch {}
+    }
+    this._pickVoice();
+  }
+
+  _pickVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    if (this._voice) return this._voice;
+    try {
+      const list = window.speechSynthesis.getVoices() || [];
+      const en = list.filter((v) => /^en/i.test(v.lang));
+      this._voice =
+        en.find((v) => /samantha|ava|allison|serena|daniel|karen|natural|enhanced/i.test(v.name)) ||
+        en.find((v) => /google us english|google uk english/i.test(v.name)) ||
+        en[0] || null;
+    } catch {}
+    return this._voice;
+  }
+
+  playBell(freq = 261.63, duration = 2.8, gainPeak = 0.22) {
+    if (!this.chimesOn) return;
+    const ctx = this._ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Singing-bowl harmonic partials (warm fundamental + octave + soft fifth shimmer)
+    const partials = [
+      [1.0, 1.0, duration],
+      [2.003, 0.34, duration * 0.72],
+      [2.996, 0.14, duration * 0.48],
+    ];
+    for (const [mult, amp, dur] of partials) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq * mult, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(gainPeak * amp, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+  }
+
+  chimeStart() { this.playBell(261.63, 3.0, 0.22); } // Warm C4 bowl
+  chimeHalfway() { this.playBell(392.0, 2.2, 0.14); } // Soft G4 shimmer
+  chimeRelease() { this.playBell(220.0, 2.4, 0.15); } // Grounding A3 exhale bowl
+  chimeTick() { this.playBell(523.25, 0.45, 0.07); } // Subtle 3-2-1 countdown tap
+  chimeSwitch() {
+    this.playBell(293.66, 2.4, 0.18);
+    setTimeout(() => this.playBell(392.0, 2.6, 0.17), 260);
+  }
+  chimeComplete() {
+    this.playBell(261.63, 3.4, 0.18);
+    setTimeout(() => this.playBell(329.63, 3.2, 0.16), 220);
+    setTimeout(() => this.playBell(392.0, 3.6, 0.16), 460);
+  }
+
+  speak(text) {
+    if (!this.voiceOn || !("speechSynthesis" in window) || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = this._pickVoice();
+      if (v) u.voice = v;
+      u.rate = 0.86;
+      u.pitch = 0.95;
+      u.volume = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  stopSpeech() {
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
+  }
+}
+
+/** Keeps mobile screen awake during 20-min AirPlay / HDMI TV sessions. */
+export class WakeKeeper {
+  constructor() {
+    this.sentinel = null;
+    this.wanted = false;
+    document.addEventListener("visibilitychange", () => {
+      if (this.wanted && document.visibilityState === "visible") this.acquire();
+    });
+  }
+  async acquire() {
+    this.wanted = true;
+    try {
+      if ("wakeLock" in navigator && !this.sentinel) {
+        this.sentinel = await navigator.wakeLock.request("screen");
+        this.sentinel.addEventListener("release", () => { this.sentinel = null; });
+      }
+    } catch {}
+  }
+  async release() {
+    this.wanted = false;
+    try {
+      if (this.sentinel) { await this.sentinel.release(); this.sentinel = null; }
+    } catch {}
+  }
+}
+
+export const FOCUS_META = {
+  full: { title: "Daily Mobility Flow", sub: "Full Body · Daily Session" },
+  hips: { title: "Lower Body & Hips", sub: "Hips, Glutes & Hamstrings" },
+  upper: { title: "Upper Body Open", sub: "Shoulders, Chest & Wrists" },
+  spine: { title: "Spine & Back Relief", sub: "Thoracic, Lumbar & Twists" },
+  recovery: { title: "Deep Recovery Flow", sub: "Calm Downregulation & Breath" },
+};
+
+const STATS_KEY = "pliability-stats-v1";
+const PREFS_KEY = "pliability-prefs-v1";
+
+export function loadPrefs() {
+  const defaults = {
+    intensity: "gentle",
+    kneeFriendly: false,
+    targetMinutes: 20,
+    voiceOn: true,
+    chimesOn: true,
+    theme: "dark",
+  };
+  try {
+    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
+    if (raw && typeof raw === "object") return { ...defaults, ...raw };
+  } catch {}
+  return defaults;
+}
+
+export function savePrefs(patch) {
+  const next = { ...loadPrefs(), ...patch };
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch {}
+  return next;
+}
+
+export function loadStats() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+    if (raw && typeof raw.sessions === "number") {
+      if (!Array.isArray(raw.days)) raw.days = raw.lastDay ? [raw.lastDay] : [];
+      if (!Array.isArray(raw.history)) raw.history = [];
+      if (!Array.isArray(raw.completedPrograms)) raw.completedPrograms = [];
+      return raw;
+    }
+  } catch {}
+  return { sessions: 0, totalMin: 0, lastDay: null, streak: 0, days: [], history: [], completedPrograms: [] };
+}
+
+export function getWeekProgress(st = loadStats()) {
+  const now = new Date();
+  const dow = (now.getDay() + 6) % 7; // Mon=0 .. Sun=6
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - dow);
+  const doneSet = new Set(st.days || []);
+  const labels = ["M", "T", "W", "T", "F", "S", "S"];
+  const days = [];
+  let completed = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon);
+    d.setDate(mon.getDate() + i);
+    const iso = d.toISOString().slice(0, 10);
+    const done = doneSet.has(iso);
+    if (done) completed++;
+    days.push({ label: labels[i], iso, done, isToday: i === dow });
+  }
+  return { days, completed };
+}
+
+export function recordSessionComplete(durationSec, meta = {}) {
+  const st = loadStats();
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  if (st.lastDay === today) {
+    // same day, keep streak
+  } else if (st.lastDay === yesterday) {
+    st.streak = (st.streak || 0) + 1;
+  } else {
+    st.streak = 1;
+  }
+  const mins = Math.max(1, Math.round(durationSec / 60));
+  st.sessions += 1;
+  st.totalMin += mins;
+  st.lastDay = today;
+  const days = new Set(st.days || []);
+  days.add(today);
+  st.days = [...days].slice(-21);
+  st.history = [
+    { date: today, title: meta.title || "Daily Mobility Flow", minutes: mins, poses: meta.poses || 6 },
+    ...(st.history || []),
+  ].slice(0, 20);
+  if (meta.programId) {
+    const cp = new Set(st.completedPrograms || []);
+    cp.add(meta.programId);
+    st.completedPrograms = [...cp];
+  }
+  try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch {}
+  return st;
+}

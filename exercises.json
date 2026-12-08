@@ -1,0 +1,2711 @@
+[
+  {
+    "id": "childs_pose",
+    "family": "Kneeling",
+    "title": "Child's Pose",
+    "sided": false,
+    "duration": 25.47,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Sit your hips back toward your heels",
+        "start": 1.033,
+        "end": 3.833
+      },
+      {
+        "label": "Walk your hands out, forehead down",
+        "start": 3.833,
+        "end": 6.833
+      },
+      {
+        "label": "Child's pose hold",
+        "start": 6.833,
+        "end": 18.833
+      },
+      {
+        "label": "Walk your hands back in",
+        "start": 18.833,
+        "end": 21.833
+      },
+      {
+        "label": "Come back to tabletop",
+        "start": 21.833,
+        "end": 24.633
+      },
+      {
+        "label": "Tabletop",
+        "start": 24.633,
+        "end": 25.467
+      }
+    ],
+    "cues": [
+      "Start from your hands and knees",
+      "Sit your hips back toward your heels",
+      "Walk your hands out in front, palms down",
+      "Let your forehead rest on the floor and breathe"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.295,
+      0.096
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/childs_pose.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Place a rolled towel behind your knees and rest your forehead on a pillow.",
+    "toned": false
+  },
+  {
+    "id": "childs_shoulders",
+    "family": "Kneeling",
+    "title": "Child's Pose w/ Shoulders",
+    "sided": false,
+    "duration": 31.47,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Sit your hips back toward your heels",
+        "start": 1.033,
+        "end": 3.833
+      },
+      {
+        "label": "Walk your hands out, forehead down",
+        "start": 3.833,
+        "end": 6.833
+      },
+      {
+        "label": "Bend your elbows, hands behind your head",
+        "start": 6.833,
+        "end": 9.833
+      },
+      {
+        "label": "Shoulder stretch hold",
+        "start": 9.833,
+        "end": 21.833
+      },
+      {
+        "label": "Arms long again",
+        "start": 21.833,
+        "end": 24.833
+      },
+      {
+        "label": "Walk your hands back in",
+        "start": 24.833,
+        "end": 27.833
+      },
+      {
+        "label": "Come back to tabletop",
+        "start": 27.833,
+        "end": 30.633
+      },
+      {
+        "label": "Tabletop",
+        "start": 30.633,
+        "end": 31.467
+      }
+    ],
+    "cues": [
+      "Start on your hands and knees and sit your hips back toward your heels",
+      "Rest your forehead on the floor, arms long in front",
+      "Turn your palms up, bend your elbows and bring your hands behind your head",
+      "Rest your hands on your shoulders or upper back, elbows on the floor"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.295,
+      0.094
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/childs_shoulders.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Rest elbows on a bolster or pillow and keep hips lifted if knees feel tight.",
+    "toned": false
+  },
+  {
+    "id": "puppy_dog",
+    "family": "Kneeling",
+    "title": "Puppy Dog",
+    "sided": false,
+    "duration": 19.63,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 1.75
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 1.75,
+        "end": 3.9
+      },
+      {
+        "label": "Gentle puppy stretch hold",
+        "start": 3.9,
+        "end": 15.9
+      },
+      {
+        "label": "Slowly release",
+        "start": 15.9,
+        "end": 19.63
+      }
+    ],
+    "cues": [
+      "Start on hands and knees with a blanket under your knees",
+      "Walk your hands slightly forward while keeping hips over knees",
+      "Lower your chest gently partway toward the mat \u2014 keep shoulders comfortable",
+      "Breathe deeply into your upper back and ribs"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.305,
+      0.242
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/puppy_dog.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Keep your chest higher and rest forearms on a pillow to protect shoulders.",
+    "toned": true
+  },
+  {
+    "id": "cat_pose",
+    "family": "Kneeling",
+    "title": "Cat Pose",
+    "sided": false,
+    "duration": 26.27,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Round your back, chin to chest",
+        "start": 1.033,
+        "end": 3.633
+      },
+      {
+        "label": "Cat hold",
+        "start": 3.633,
+        "end": 10.633
+      },
+      {
+        "label": "Back to a flat tabletop",
+        "start": 10.633,
+        "end": 13.233
+      },
+      {
+        "label": "Round your back again",
+        "start": 13.233,
+        "end": 15.833
+      },
+      {
+        "label": "Cat hold",
+        "start": 15.833,
+        "end": 22.833
+      },
+      {
+        "label": "Back to tabletop",
+        "start": 22.833,
+        "end": 25.433
+      },
+      {
+        "label": "Tabletop",
+        "start": 25.433,
+        "end": 26.267
+      }
+    ],
+    "cues": [
+      "Start in tabletop: hands under your shoulders, knees under your hips",
+      "Keep your arms long and your weight even",
+      "Tuck your chin and draw your belly button up toward your spine",
+      "Round your whole back toward the ceiling and breathe"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.319,
+      0.096
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/cat_pose.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": false,
+    "wristFriendly": false,
+    "modTip": "Place a folded towel under your knees; make fists if wrists feel sensitive.",
+    "toned": false
+  },
+  {
+    "id": "cow_pose",
+    "family": "Kneeling",
+    "title": "Cow Pose",
+    "sided": false,
+    "duration": 26.27,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Belly down, chest and gaze up",
+        "start": 1.033,
+        "end": 3.633
+      },
+      {
+        "label": "Cow hold",
+        "start": 3.633,
+        "end": 10.633
+      },
+      {
+        "label": "Back to a flat tabletop",
+        "start": 10.633,
+        "end": 13.233
+      },
+      {
+        "label": "Into cow again",
+        "start": 13.233,
+        "end": 15.833
+      },
+      {
+        "label": "Cow hold",
+        "start": 15.833,
+        "end": 22.833
+      },
+      {
+        "label": "Back to tabletop",
+        "start": 22.833,
+        "end": 25.433
+      },
+      {
+        "label": "Tabletop",
+        "start": 25.433,
+        "end": 26.267
+      }
+    ],
+    "cues": [
+      "Start in tabletop: hands under your shoulders, knees under your hips",
+      "Let your belly sink toward the mat",
+      "Lift your chest, your gaze and your tailbone",
+      "Draw your shoulders away from your ears and breathe"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.313,
+      0.138
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/cow_pose.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": false,
+    "wristFriendly": false,
+    "modTip": "Move gently within a pain-free range; cushion knees with a folded blanket.",
+    "toned": false
+  },
+  {
+    "id": "wrist_leans",
+    "family": "Kneeling",
+    "title": "Wrist Leans",
+    "sided": false,
+    "duration": 22.23,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.79
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.79,
+        "end": 6.2
+      },
+      {
+        "label": "Gentle wrist stretch hold",
+        "start": 6.2,
+        "end": 16.2
+      },
+      {
+        "label": "Slowly release",
+        "start": 16.2,
+        "end": 22.23
+      }
+    ],
+    "cues": [
+      "Start on hands and knees with fingers angled comfortably outward or slightly back",
+      "Keep weight light through your hands",
+      "Shift gently back or forward only until you feel a mild forearm stretch",
+      "Stop immediately if you feel any sharp wrist pressure"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.331,
+      0.186
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/wrist_leans.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": false,
+    "modTip": "Angle fingers slightly outward instead of fully backward; keep pressure mild.",
+    "toned": true
+  },
+  {
+    "id": "flipped_palm",
+    "family": "Kneeling",
+    "title": "Flipped Palm",
+    "sided": true,
+    "duration": 21.03,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.52
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.52,
+        "end": 5.6
+      },
+      {
+        "label": "Gentle back-of-hand stretch hold",
+        "start": 5.6,
+        "end": 15.6
+      },
+      {
+        "label": "Slowly release",
+        "start": 15.6,
+        "end": 21.03
+      }
+    ],
+    "cues": [
+      "Start on hands and knees and keep most weight in your supporting hand",
+      "Rest the back of one hand lightly on the mat",
+      "Ease your shoulders back just an inch for a mild forearm stretch",
+      "Keep pressure very light and gentle"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.345,
+      0.215
+    ],
+    "scale": 1.0,
+    "files": {
+      "R": "anim/flipped_palm_R.json",
+      "L": "anim/flipped_palm_L.json"
+    },
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": false,
+    "modTip": "Do one hand lightly at a time \u2014 skip if you have wrist arthritis.",
+    "toned": true
+  },
+  {
+    "id": "thread_needle",
+    "family": "Kneeling",
+    "title": "Thread the Needle",
+    "sided": true,
+    "duration": 24.27,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Reach your left hand forward",
+        "start": 1.033,
+        "end": 2.833
+      },
+      {
+        "label": "Thread your right arm under",
+        "start": 2.833,
+        "end": 6.233
+      },
+      {
+        "label": "Thread the needle hold",
+        "start": 6.233,
+        "end": 18.233
+      },
+      {
+        "label": "Unwind",
+        "start": 18.233,
+        "end": 21.633
+      },
+      {
+        "label": "Left hand back",
+        "start": 21.633,
+        "end": 23.433
+      },
+      {
+        "label": "Tabletop",
+        "start": 23.433,
+        "end": 24.267
+      }
+    ],
+    "cues": [
+      "Start on your hands and knees",
+      "Reach your left hand forward on the mat",
+      "Slide your right arm under your left arm, palm up, and lower your right shoulder and cheek to the floor",
+      "Keep your hips stacked over your knees"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.311,
+      0.145
+    ],
+    "scale": 1.0,
+    "files": {
+      "R": "anim/thread_needle_R.json",
+      "L": "anim/thread_needle_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Rest your shoulder and head on a pillow so you don't have to reach the floor.",
+    "toned": false
+  },
+  {
+    "id": "frog",
+    "family": "Kneeling",
+    "title": "Frog",
+    "sided": false,
+    "duration": 23.83,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.7
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.7,
+        "end": 6.0
+      },
+      {
+        "label": "Supported frog hold",
+        "start": 6.0,
+        "end": 18.0
+      },
+      {
+        "label": "Slowly release",
+        "start": 18.0,
+        "end": 23.83
+      }
+    ],
+    "cues": [
+      "Start on hands and knees with cushions or a folded mat under both knees",
+      "Widen your knees only to a mild, comfortable inner-thigh stretch",
+      "Stay supported on your hands with elbows soft",
+      "Breathe slowly and keep your lower back neutral"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.296,
+      0.172
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/frog.json"
+    },
+    "matWidth": 0.86,
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Pad both knees well and stay propped up on your hands.",
+    "toned": true
+  },
+  {
+    "id": "pigeon",
+    "family": "Lunges & hips",
+    "title": "Pigeon",
+    "sided": true,
+    "duration": 34.43,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 5.31
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 5.31,
+        "end": 11.8
+      },
+      {
+        "label": "Upright pigeon hold",
+        "start": 11.8,
+        "end": 23.8
+      },
+      {
+        "label": "Slowly release",
+        "start": 23.8,
+        "end": 34.43
+      }
+    ],
+    "cues": [
+      "Start on hands and knees and bring your right knee forward",
+      "Slide your left leg comfortably behind you",
+      "Stay tall on your hands with your chest lifted (use a cushion under your hip)",
+      "Keep your shoulders relaxed and breathe slowly"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.406,
+      -0.072
+    ],
+    "scale": 1.22,
+    "files": {
+      "R": "anim/pigeon_R.json",
+      "L": "anim/pigeon_L.json"
+    },
+    "matWidth": 0.76,
+    "matLength": 2.48,
+    "matCenter": 0.03,
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Tuck a firm cushion under your front hip, or swap for Supine Figure 4.",
+    "toned": true
+  },
+  {
+    "id": "lizard",
+    "family": "Lunges & hips",
+    "title": "Lizard",
+    "sided": true,
+    "duration": 31.43,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 4.41
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 4.41,
+        "end": 9.8
+      },
+      {
+        "label": "Tall lizard hold",
+        "start": 9.8,
+        "end": 21.8
+      },
+      {
+        "label": "Slowly release",
+        "start": 21.8,
+        "end": 31.43
+      }
+    ],
+    "cues": [
+      "Start on hands and knees and step your right foot outside your right hand",
+      "Slide your left knee back onto a folded towel or cushion",
+      "Stay supported on straight arms with both hands inside your front foot",
+      "Let your hips soften gently forward without collapsing"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.312,
+      -0.142
+    ],
+    "scale": 1.054,
+    "files": {
+      "R": "anim/lizard_R.json",
+      "L": "anim/lizard_L.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Stay tall on hands or blocks with a blanket under your back knee.",
+    "toned": true
+  },
+  {
+    "id": "leaning_lizard",
+    "family": "Lunges & hips",
+    "title": "Advanced Leaning Lizard",
+    "sided": true,
+    "duration": 31.43,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 4.41
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 4.41,
+        "end": 9.8
+      },
+      {
+        "label": "Gentle open lizard hold",
+        "start": 9.8,
+        "end": 21.8
+      },
+      {
+        "label": "Slowly release",
+        "start": 21.8,
+        "end": 31.43
+      }
+    ],
+    "cues": [
+      "Step your right foot outside your right hand, back knee cushioned",
+      "Keep your hands firmly on the floor or blocks on straight arms",
+      "Let your front knee open slightly outward within a comfortable range",
+      "Keep your chest lifted and breathe evenly"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.313,
+      -0.142
+    ],
+    "scale": 1.054,
+    "files": {
+      "R": "anim/leaning_lizard_R.json",
+      "L": "anim/leaning_lizard_L.json"
+    },
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Keep your front foot flat and hands elevated on blocks.",
+    "toned": true
+  },
+  {
+    "id": "twisted_lizard",
+    "family": "Lunges & hips",
+    "title": "Twisted Lizard",
+    "sided": true,
+    "duration": 29.83,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 4.05
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 4.05,
+        "end": 9.0
+      },
+      {
+        "label": "Gentle twisted lunge hold",
+        "start": 9.0,
+        "end": 21.0
+      },
+      {
+        "label": "Slowly release",
+        "start": 21.0,
+        "end": 29.83
+      }
+    ],
+    "cues": [
+      "Step your right foot forward with a folded blanket under your back knee",
+      "Place your left hand firmly on the floor or a block",
+      "Gently turn your chest toward your front knee within an easy range",
+      "Keep your back foot down if bending the knee feels tight"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.332,
+      -0.143
+    ],
+    "scale": 1.055,
+    "files": {
+      "R": "anim/twisted_lizard_R.json",
+      "L": "anim/twisted_lizard_L.json"
+    },
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Skip grabbing the back foot \u2014 simply twist your chest gently.",
+    "toned": true
+  },
+  {
+    "id": "dragon",
+    "family": "Lunges & hips",
+    "title": "Dragon",
+    "sided": true,
+    "duration": 36.67,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Step your right foot forward",
+        "start": 1.033,
+        "end": 4.033
+      },
+      {
+        "label": "Lengthen your left leg back",
+        "start": 4.033,
+        "end": 6.833
+      },
+      {
+        "label": "Hands to your right knee, chest tall",
+        "start": 6.833,
+        "end": 9.833
+      },
+      {
+        "label": "Sink your hips forward",
+        "start": 9.833,
+        "end": 12.433
+      },
+      {
+        "label": "Dragon hold",
+        "start": 12.433,
+        "end": 24.433
+      },
+      {
+        "label": "Ease back up",
+        "start": 24.433,
+        "end": 27.033
+      },
+      {
+        "label": "Hands back to the floor",
+        "start": 27.033,
+        "end": 30.033
+      },
+      {
+        "label": "Draw your left knee in",
+        "start": 30.033,
+        "end": 32.833
+      },
+      {
+        "label": "Step back to tabletop",
+        "start": 32.833,
+        "end": 35.833
+      },
+      {
+        "label": "Tabletop",
+        "start": 35.833,
+        "end": 36.667
+      }
+    ],
+    "cues": [
+      "Start on your hands and knees",
+      "Step your right foot forward and lengthen your left leg behind you",
+      "Bring both hands to your right knee and lift your chest tall",
+      "Sink your hips forward and let the front of your left hip open"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.504,
+      -0.142
+    ],
+    "scale": 1.315,
+    "files": {
+      "R": "anim/dragon_R.json",
+      "L": "anim/dragon_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Pad your back knee with a folded blanket and hold a chair beside you for balance.",
+    "toned": false
+  },
+  {
+    "id": "low_dragon",
+    "family": "Lunges & hips",
+    "title": "Low Dragon",
+    "sided": true,
+    "duration": 34.63,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 5.13
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 5.13,
+        "end": 11.4
+      },
+      {
+        "label": "Supported dragon lunge hold",
+        "start": 11.4,
+        "end": 23.4
+      },
+      {
+        "label": "Slowly release",
+        "start": 23.4,
+        "end": 34.63
+      }
+    ],
+    "cues": [
+      "Step your right foot forward with your back knee on a cushion",
+      "Rest both hands on your front thigh or blocks and lift your chest",
+      "Shift your hips forward gently until you feel a mild front-hip stretch",
+      "Keep your torso tall and comfortable"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.504,
+      -0.142
+    ],
+    "scale": 1.315,
+    "files": {
+      "R": "anim/low_dragon_R.json",
+      "L": "anim/low_dragon_L.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Keep hands resting on your front thigh and shift forward only slightly.",
+    "toned": true
+  },
+  {
+    "id": "fragon",
+    "family": "Lunges & hips",
+    "title": "Fragon",
+    "sided": true,
+    "duration": 26.03,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 3.19
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 3.19,
+        "end": 7.1
+      },
+      {
+        "label": "Supported fragon hold",
+        "start": 7.1,
+        "end": 19.1
+      },
+      {
+        "label": "Slowly release",
+        "start": 19.1,
+        "end": 26.03
+      }
+    ],
+    "cues": [
+      "Step your right foot forward outside your right hand",
+      "Angle your cushioned back shin gently behind you",
+      "Stay tall on your hands instead of dropping to forearms",
+      "Keep your weight even and breathe gently"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.321,
+      0.21
+    ],
+    "scale": 1.0,
+    "files": {
+      "R": "anim/fragon_R.json",
+      "L": "anim/fragon_L.json"
+    },
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Keep hands elevated and pad your back knee generously.",
+    "toned": true
+  },
+  {
+    "id": "half_front_split",
+    "family": "Lunges & hips",
+    "title": "Half Front Split",
+    "sided": true,
+    "duration": 23.63,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.66
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.66,
+        "end": 5.9
+      },
+      {
+        "label": "Gentle hamstring stretch hold",
+        "start": 5.9,
+        "end": 17.9
+      },
+      {
+        "label": "Slowly release",
+        "start": 17.9,
+        "end": 23.63
+      }
+    ],
+    "cues": [
+      "From hands and knees, step your right foot forward (cushion your back knee)",
+      "Shift your hips slightly back and lengthen your front leg with a soft knee",
+      "Keep your torso lifted and hands supported on the floor or blocks",
+      "Feel a gentle stretch along the back of your thigh"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.316,
+      0.171
+    ],
+    "scale": 1.0,
+    "files": {
+      "R": "anim/half_front_split_R.json",
+      "L": "anim/half_front_split_L.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Keep a generous bend in your front knee and rest hands on blocks or a chair.",
+    "toned": true
+  },
+  {
+    "id": "figure4",
+    "family": "Lying down",
+    "title": "Supine Figure 4",
+    "sided": true,
+    "duration": 26.43,
+    "phases": [
+      {
+        "label": "Lie on your back, knees bent",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Cross your right ankle over your left thigh",
+        "start": 1.2,
+        "end": 3.8
+      },
+      {
+        "label": "Reach through, hold your left thigh",
+        "start": 3.8,
+        "end": 7.4
+      },
+      {
+        "label": "Draw your legs in and hold",
+        "start": 7.4,
+        "end": 19.4
+      },
+      {
+        "label": "Release the left leg",
+        "start": 19.4,
+        "end": 23.0
+      },
+      {
+        "label": "Uncross the right leg",
+        "start": 23.0,
+        "end": 25.6
+      },
+      {
+        "label": "Lie on your back, knees bent",
+        "start": 25.6,
+        "end": 26.433
+      }
+    ],
+    "cues": [
+      "Lie on your back with both knees bent and feet flat",
+      "Cross your right ankle over your left thigh, just above the knee",
+      "Reach through and hold the back of your left thigh with both hands",
+      "Draw your legs toward your chest"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.367,
+      0.229
+    ],
+    "scale": 1.007,
+    "files": {
+      "R": "anim/figure4_R.json",
+      "L": "anim/figure4_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Keep your bottom foot flat on the mat or use a strap around your thigh.",
+    "toned": false
+  },
+  {
+    "id": "supine_twist",
+    "family": "Lying down",
+    "title": "Extended Leg Supine Twist",
+    "sided": true,
+    "duration": 32.83,
+    "phases": [
+      {
+        "label": "Lie on your back, legs long",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Hug your right knee in",
+        "start": 1.2,
+        "end": 3.6
+      },
+      {
+        "label": "Support your knee and extend your leg",
+        "start": 3.6,
+        "end": 6.6
+      },
+      {
+        "label": "Guide your leg across your body",
+        "start": 6.6,
+        "end": 10.6
+      },
+      {
+        "label": "Twist hold",
+        "start": 10.6,
+        "end": 22.6
+      },
+      {
+        "label": "Bring the leg back up",
+        "start": 22.6,
+        "end": 26.6
+      },
+      {
+        "label": "Bend the knee in",
+        "start": 26.6,
+        "end": 29.6
+      },
+      {
+        "label": "Lower the leg",
+        "start": 29.6,
+        "end": 32.0
+      },
+      {
+        "label": "Lie on your back, legs long",
+        "start": 32.0,
+        "end": 32.833
+      }
+    ],
+    "cues": [
+      "Lie on your back and hug your right knee into your chest",
+      "Place your left hand on the outside of your right knee. Extend your right leg within a comfortable range.",
+      "Reach your right arm out to the side on the floor",
+      "Guide your right leg across your body. Stop before your shoulders lift or the stretch feels uncomfortable."
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.48,
+      0.118
+    ],
+    "scale": 1.262,
+    "files": {
+      "R": "anim/supine_twist_R.json",
+      "L": "anim/supine_twist_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Keep your top knee comfortably bent instead of straightening the leg.",
+    "toned": false
+  },
+  {
+    "id": "double_knee_twist",
+    "family": "Lying down",
+    "title": "Double Knee Twist",
+    "sided": true,
+    "duration": 28.03,
+    "phases": [
+      {
+        "label": "Lie on your back, legs long",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Knees into your chest, right arm out",
+        "start": 1.2,
+        "end": 4.2
+      },
+      {
+        "label": "Lower both knees to the left",
+        "start": 4.2,
+        "end": 8.2
+      },
+      {
+        "label": "Twist hold",
+        "start": 8.2,
+        "end": 20.2
+      },
+      {
+        "label": "Knees back to centre",
+        "start": 20.2,
+        "end": 24.2
+      },
+      {
+        "label": "Release the legs long",
+        "start": 24.2,
+        "end": 27.2
+      },
+      {
+        "label": "Lie on your back, legs long",
+        "start": 27.2,
+        "end": 28.033
+      }
+    ],
+    "cues": [
+      "Lie on your back and squeeze both knees into your chest",
+      "Hold the outside of your right knee with your left hand",
+      "Reach your right arm out to the side, palm down",
+      "Guide both knees toward the floor on your left and keep your shoulders down"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.305,
+      0.108
+    ],
+    "scale": 1.006,
+    "files": {
+      "R": "anim/double_knee_twist_R.json",
+      "L": "anim/double_knee_twist_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Place a pillow between your knees or under your bottom leg for support.",
+    "toned": false
+  },
+  {
+    "id": "happy_baby",
+    "family": "Lying down",
+    "title": "Happy Baby",
+    "sided": false,
+    "duration": 25.23,
+    "phases": [
+      {
+        "label": "Lie on your back, legs long",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Knees into your chest",
+        "start": 1.2,
+        "end": 3.8
+      },
+      {
+        "label": "Hold your feet, knees wide",
+        "start": 3.8,
+        "end": 6.8
+      },
+      {
+        "label": "Happy baby hold",
+        "start": 6.8,
+        "end": 18.8
+      },
+      {
+        "label": "Release your feet",
+        "start": 18.8,
+        "end": 21.8
+      },
+      {
+        "label": "Legs long again",
+        "start": 21.8,
+        "end": 24.4
+      },
+      {
+        "label": "Lie on your back, legs long",
+        "start": 24.4,
+        "end": 25.233
+      }
+    ],
+    "cues": [
+      "Lie on your back and draw your knees into your chest",
+      "Hold the outer edge of each foot",
+      "Open your knees wider than your torso and stack your feet above your knees",
+      "Keep your back and head on the floor and gently draw your knees down"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.304,
+      0.111
+    ],
+    "scale": 1.003,
+    "files": {
+      "_": "anim/happy_baby.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Hold behind your thighs or calves instead of reaching for your feet.",
+    "toned": false
+  },
+  {
+    "id": "banana",
+    "family": "Lying down",
+    "title": "Banana Pose",
+    "sided": true,
+    "duration": 27.23,
+    "phases": [
+      {
+        "label": "Lie on your back, legs long",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Cross your ankles, arms overhead",
+        "start": 1.2,
+        "end": 4.2
+      },
+      {
+        "label": "Curve your body to the left",
+        "start": 4.2,
+        "end": 7.8
+      },
+      {
+        "label": "Banana hold",
+        "start": 7.8,
+        "end": 19.8
+      },
+      {
+        "label": "Back to centre",
+        "start": 19.8,
+        "end": 23.4
+      },
+      {
+        "label": "Arms down, uncross",
+        "start": 23.4,
+        "end": 26.4
+      },
+      {
+        "label": "Lie on your back, legs long",
+        "start": 26.4,
+        "end": 27.233
+      }
+    ],
+    "cues": [
+      "Lie on your back and cross your right ankle over your left",
+      "Reach your arms overhead and hold your left wrist with your right hand",
+      "Keeping your hips and shoulders on the floor, curve your upper body to the left",
+      "Feel the stretch all along your right side and breathe"
+    ],
+    "view": "top",
+    "focus": [
+      0.0,
+      0.304,
+      0.055
+    ],
+    "scale": 1.411,
+    "files": {
+      "R": "anim/banana_R.json",
+      "L": "anim/banana_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Rest arms on a pillow overhead or keep hands resting gently on your ribs.",
+    "toned": false
+  },
+  {
+    "id": "sphinx",
+    "family": "Lying down",
+    "title": "Sphinx",
+    "sided": false,
+    "duration": 20.83,
+    "phases": [
+      {
+        "label": "Lie face down",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Onto your forearms, chest lifts",
+        "start": 1.2,
+        "end": 4.6
+      },
+      {
+        "label": "Sphinx hold",
+        "start": 4.6,
+        "end": 16.6
+      },
+      {
+        "label": "Lower back down",
+        "start": 16.6,
+        "end": 20.0
+      },
+      {
+        "label": "Lie face down",
+        "start": 20.0,
+        "end": 20.833
+      }
+    ],
+    "cues": [
+      "Lie face down with your legs long",
+      "Place your hands just outside your chest",
+      "Come onto your forearms and lift your chest toward the sky",
+      "Let your head and belly relax as you breathe"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.25,
+      0.321
+    ],
+    "scale": 1.035,
+    "files": {
+      "_": "anim/sphinx.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Slide elbows further forward to make the lower-back arch even milder.",
+    "toned": false
+  },
+  {
+    "id": "thread_flat_needle",
+    "family": "Lying down",
+    "title": "Thread Flat Needle",
+    "sided": true,
+    "duration": 20.83,
+    "phases": [
+      {
+        "label": "Lie face down",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Slide your right arm under your chest",
+        "start": 1.2,
+        "end": 4.6
+      },
+      {
+        "label": "Flat needle hold",
+        "start": 4.6,
+        "end": 16.6
+      },
+      {
+        "label": "Slide the arm back out",
+        "start": 16.6,
+        "end": 20.0
+      },
+      {
+        "label": "Lie face down",
+        "start": 20.0,
+        "end": 20.833
+      }
+    ],
+    "cues": [
+      "Lie face down on the floor",
+      "Slide your right arm under your chest, reaching toward the left wall",
+      "Keep the right arm straight with the palm facing up",
+      "Let your chest settle onto the arm and stay there until it's time to switch sides"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.25,
+      0.292
+    ],
+    "scale": 1.0,
+    "files": {
+      "R": "anim/thread_flat_needle_R.json",
+      "L": "anim/thread_flat_needle_L.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Rest your forehead on a folded towel and keep weight light on your arm.",
+    "toned": false
+  },
+  {
+    "id": "double_flat_needle",
+    "family": "Lying down",
+    "title": "Double Flat Needle",
+    "sided": true,
+    "duration": 24.8,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.97
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.97,
+        "end": 6.6
+      },
+      {
+        "label": "Gentle crossed-arm chest hold",
+        "start": 6.6,
+        "end": 18.6
+      },
+      {
+        "label": "Slowly release",
+        "start": 18.6,
+        "end": 24.8
+      }
+    ],
+    "cues": [
+      "Lie comfortably on your stomach with chest slightly lifted",
+      "Cross your arms gently in front of your chest \u2014 keep shoulders relaxed",
+      "Rest your chin or forehead on a folded towel if needed",
+      "Breathe slowly into the back of your shoulders"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.25,
+      0.343
+    ],
+    "scale": 1.084,
+    "files": {
+      "R": "anim/double_flat_needle_R.json",
+      "L": "anim/double_flat_needle_L.json"
+    },
+    "level": "deep",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Cross arms loosely and prop your chest up on a folded blanket.",
+    "toned": true
+  },
+  {
+    "id": "twisted_cross",
+    "family": "Lying down",
+    "title": "Twisted Cross",
+    "sided": true,
+    "duration": 25.2,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 3.06
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 3.06,
+        "end": 6.8
+      },
+      {
+        "label": "Gentle chest opener hold",
+        "start": 6.8,
+        "end": 18.8
+      },
+      {
+        "label": "Slowly release",
+        "start": 18.8,
+        "end": 25.2
+      }
+    ],
+    "cues": [
+      "Lie on your stomach and extend one arm out to the side",
+      "Press lightly with your opposite hand to roll partway onto your side",
+      "Stop as soon as you feel a comfortable opening across the front of your shoulder",
+      "Rest your head on a pillow or folded towel"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.25,
+      0.348
+    ],
+    "scale": 1.139,
+    "files": {
+      "R": "anim/twisted_cross_R.json",
+      "L": "anim/twisted_cross_L.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Roll only slightly onto your side and support your head with a pillow.",
+    "toned": true
+  },
+  {
+    "id": "seated_straddle",
+    "family": "Seated",
+    "title": "Seated Straddle",
+    "sided": false,
+    "duration": 21.9,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.34
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.34,
+        "end": 5.2
+      },
+      {
+        "label": "Gentle straddle lean hold",
+        "start": 5.2,
+        "end": 17.2
+      },
+      {
+        "label": "Slowly release",
+        "start": 17.2,
+        "end": 21.9
+      }
+    ],
+    "cues": [
+      "Sit tall on a folded blanket with legs open to a comfortable V",
+      "Keep a slight softness in your knees if your hamstrings feel tight",
+      "Walk your hands just slightly forward while keeping your back long",
+      "Pause as soon as you feel a gentle inner-thigh stretch"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.361,
+      0.289
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/seated_straddle.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Sit on a folded blanket with legs in a modest V and knees slightly bent.",
+    "toned": true
+  },
+  {
+    "id": "bound_angle",
+    "family": "Seated",
+    "title": "Bound Angle",
+    "sided": false,
+    "duration": 20.5,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.02
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.02,
+        "end": 4.5
+      },
+      {
+        "label": "Gentle butterfly hold",
+        "start": 4.5,
+        "end": 16.5
+      },
+      {
+        "label": "Slowly release",
+        "start": 16.5,
+        "end": 20.5
+      }
+    ],
+    "cues": [
+      "Sit tall on a cushion and bring the soles of your feet comfortably together",
+      "Slide your feet further forward to ease pressure on your knees",
+      "Lean gently forward with hands resting on your shins or mat",
+      "Let your knees relax naturally with every exhale"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.344,
+      0.322
+    ],
+    "scale": 1.0,
+    "files": {
+      "_": "anim/bound_angle.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Slide feet further forward and tuck cushions under your outer thighs.",
+    "toned": true
+  },
+  {
+    "id": "half_seated_frog",
+    "family": "Seated",
+    "title": "Half Seated Frog",
+    "sided": true,
+    "duration": 19.9,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 1.89
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 1.89,
+        "end": 4.2
+      },
+      {
+        "label": "Gentle half-frog lean hold",
+        "start": 4.2,
+        "end": 16.2
+      },
+      {
+        "label": "Slowly release",
+        "start": 16.2,
+        "end": 19.9
+      }
+    ],
+    "cues": [
+      "Sit tall on a cushion with one leg extended and the other comfortably bent",
+      "Keep your weight supported through both hands on the floor",
+      "Lean forward gently only a few inches",
+      "Stop well before any knee or hip discomfort"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.347,
+      0.387
+    ],
+    "scale": 1.0,
+    "files": {
+      "R": "anim/half_seated_frog_R.json",
+      "L": "anim/half_seated_frog_L.json"
+    },
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Sit on a cushion and switch to Single Leg Forward Fold if the bent knee protests.",
+    "toned": true
+  },
+  {
+    "id": "single_leg_fold",
+    "family": "Seated",
+    "title": "Single Leg Forward Fold",
+    "sided": true,
+    "duration": 20.5,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.02
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.02,
+        "end": 4.5
+      },
+      {
+        "label": "Gentle single-leg hinge hold",
+        "start": 4.5,
+        "end": 16.5
+      },
+      {
+        "label": "Slowly release",
+        "start": 16.5,
+        "end": 20.5
+      }
+    ],
+    "cues": [
+      "Sit on a cushion with your right leg extended and knee slightly soft",
+      "Rest your left foot gently against your inner calf or thigh",
+      "Hinge forward slightly from your hips with a comfortable back",
+      "Rest your hands on your shin or the floor beside your leg"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.367,
+      0.4
+    ],
+    "scale": 1.011,
+    "files": {
+      "R": "anim/single_leg_fold_R.json",
+      "L": "anim/single_leg_fold_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Sit on a cushion, soften your extended knee, and rest hands on your shin.",
+    "toned": true
+  },
+  {
+    "id": "seated_cross_shin",
+    "family": "Seated",
+    "title": "Seated Cross Shin",
+    "sided": true,
+    "duration": 20.5,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 2.02
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 2.02,
+        "end": 4.5
+      },
+      {
+        "label": "Gentle cross-legged lean hold",
+        "start": 4.5,
+        "end": 16.5
+      },
+      {
+        "label": "Slowly release",
+        "start": 16.5,
+        "end": 20.5
+      }
+    ],
+    "cues": [
+      "Sit comfortably cross-legged on a folded blanket or cushion",
+      "Keep your spine long as you walk your hands gently forward",
+      "Pause at a mild, comfortable stretch in your outer hips",
+      "Relax your neck and shoulders as you breathe"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.366,
+      0.339
+    ],
+    "scale": 1.008,
+    "files": {
+      "R": "anim/seated_cross_shin_R.json",
+      "L": "anim/seated_cross_shin_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Sit on a thick cushion so your knees sit lower than your hips.",
+    "toned": true
+  },
+  {
+    "id": "cross_body_twist",
+    "family": "Seated",
+    "title": "Cross Body Twist",
+    "sided": true,
+    "duration": 26.6,
+    "phases": [
+      {
+        "label": "Sit tall, legs long",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Cross your right foot over",
+        "start": 1.2,
+        "end": 3.8
+      },
+      {
+        "label": "Hug the knee and twist to the right",
+        "start": 3.8,
+        "end": 7.4
+      },
+      {
+        "label": "Twist hold",
+        "start": 7.4,
+        "end": 19.4
+      },
+      {
+        "label": "Unwind",
+        "start": 19.4,
+        "end": 23.0
+      },
+      {
+        "label": "Uncross the leg",
+        "start": 23.0,
+        "end": 25.6
+      },
+      {
+        "label": "Sit tall",
+        "start": 25.6,
+        "end": 26.6
+      }
+    ],
+    "cues": [
+      "Sit with your back straight and shoulders relaxed",
+      "Cross your right leg over your left, right foot flat on the floor outside the left knee",
+      "Hug your right knee with your left arm and place your right hand on the floor behind you",
+      "Breathe in to lengthen, breathe out to twist a little further"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.378,
+      0.327
+    ],
+    "scale": 1.034,
+    "files": {
+      "R": "anim/cross_body_twist_R.json",
+      "L": "anim/cross_body_twist_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Sit on a folded blanket and keep both feet uncrossed if your hips feel tight.",
+    "toned": false
+  },
+  {
+    "id": "rack",
+    "family": "Seated",
+    "title": "Rack Pose",
+    "sided": false,
+    "duration": 21.0,
+    "phases": [
+      {
+        "label": "Sit tall, legs long",
+        "start": 0.0,
+        "end": 1.2
+      },
+      {
+        "label": "Hands behind, lean back, chest up",
+        "start": 1.2,
+        "end": 4.6
+      },
+      {
+        "label": "Rack hold",
+        "start": 4.6,
+        "end": 16.6
+      },
+      {
+        "label": "Sit back up",
+        "start": 16.6,
+        "end": 20.0
+      },
+      {
+        "label": "Sit tall",
+        "start": 20.0,
+        "end": 21.0
+      }
+    ],
+    "cues": [
+      "Sit with your legs straight out in front of you, spine tall",
+      "Place your hands behind you, fingers pointing back, thumbs turned out",
+      "Lean back into your hands and lift your chest",
+      "Squeeze your shoulder blades together and breathe"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.382,
+      0.29
+    ],
+    "scale": 1.045,
+    "files": {
+      "_": "anim/rack.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Point fingers comfortably outward and keep elbows slightly soft.",
+    "toned": false
+  },
+  {
+    "id": "eagle",
+    "family": "Seated",
+    "title": "Eagle",
+    "sided": true,
+    "duration": 25.33,
+    "phases": [
+      {
+        "label": "Sit comfortably",
+        "start": 0.0,
+        "end": 1.533
+      },
+      {
+        "label": "Raise your right arm, elbow bent",
+        "start": 1.533,
+        "end": 3.933
+      },
+      {
+        "label": "Thread your left arm under. Bring your palms together if comfortable.",
+        "start": 3.933,
+        "end": 6.933
+      },
+      {
+        "label": "Eagle arms hold",
+        "start": 6.933,
+        "end": 18.933
+      },
+      {
+        "label": "Unwrap",
+        "start": 18.933,
+        "end": 21.933
+      },
+      {
+        "label": "Arms down",
+        "start": 21.933,
+        "end": 24.333
+      },
+      {
+        "label": "Sit comfortably",
+        "start": 24.333,
+        "end": 25.333
+      }
+    ],
+    "cues": [
+      "Sit in whatever position feels comfortable",
+      "Raise your right arm, elbow bent, fingers pointing to the sky",
+      "Thread your left arm under the right elbow",
+      "Try to bring your left hand to your right palm and breathe"
+    ],
+    "view": "front",
+    "focus": [
+      0.0,
+      0.398,
+      0.185
+    ],
+    "scale": 1.064,
+    "files": {
+      "R": "anim/eagle_R.json",
+      "L": "anim/eagle_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Do this seated in a chair, or simply give yourself a hug if wrists don't touch.",
+    "toned": false
+  },
+  {
+    "id": "archer",
+    "family": "Seated",
+    "title": "Archer",
+    "sided": true,
+    "duration": 21.73,
+    "phases": [
+      {
+        "label": "Sit comfortably",
+        "start": 0.0,
+        "end": 1.533
+      },
+      {
+        "label": "Right hand down the back, left hand up the back",
+        "start": 1.533,
+        "end": 5.133
+      },
+      {
+        "label": "Archer hold",
+        "start": 5.133,
+        "end": 17.133
+      },
+      {
+        "label": "Release the arms",
+        "start": 17.133,
+        "end": 20.733
+      },
+      {
+        "label": "Sit comfortably",
+        "start": 20.733,
+        "end": 21.733
+      }
+    ],
+    "cues": [
+      "Sit in whatever position feels comfortable",
+      "Reach your right arm up and bend the elbow so the hand reaches toward the middle of your back",
+      "Reach your left arm down and behind your back, hand reaching up toward the right hand",
+      "Clasp your hands together if you can and breathe"
+    ],
+    "view": "back",
+    "focus": [
+      0.0,
+      0.523,
+      0.186
+    ],
+    "scale": 1.341,
+    "files": {
+      "R": "anim/archer_R.json",
+      "L": "anim/archer_L.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Hold a small hand towel between your hands \u2014 no need for fingers to clasp.",
+    "toned": false
+  },
+  {
+    "id": "breathing",
+    "family": "Seated",
+    "title": "Breathing Meditation",
+    "sided": false,
+    "duration": 31.37,
+    "phases": [
+      {
+        "label": "Settle in",
+        "start": 0.0,
+        "end": 4.7
+      },
+      {
+        "label": "Breathe in slowly, breathe out slowly",
+        "start": 4.7,
+        "end": 18.033
+      },
+      {
+        "label": "Keep breathing",
+        "start": 18.033,
+        "end": 31.367
+      }
+    ],
+    "cues": [
+      "Sit comfortably cross-legged with your hands resting on your knees",
+      "Lengthen up through the crown of your head",
+      "Soften your shoulders and jaw",
+      "Relax and find your natural breathing rhythm"
+    ],
+    "view": "front",
+    "focus": [
+      0.0,
+      0.374,
+      0.183
+    ],
+    "scale": 1.011,
+    "files": {
+      "_": "anim/breathing.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Sit on a cushion or in a comfortable chair with feet flat on the floor.",
+    "toned": false
+  },
+  {
+    "id": "saddle",
+    "family": "Saddles",
+    "title": "Saddle",
+    "sided": false,
+    "duration": 33.43,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 4.86
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 4.86,
+        "end": 10.8
+      },
+      {
+        "label": "Supported saddle hold",
+        "start": 10.8,
+        "end": 22.8
+      },
+      {
+        "label": "Slowly release",
+        "start": 22.8,
+        "end": 33.43
+      }
+    ],
+    "cues": [
+      "Start on your hands and knees, knees comfortably wide",
+      "Sit back toward your heels (place a cushion under your hips)",
+      "Place your hands behind you for support with a gentle lean",
+      "Keep your chest lifted and neck neutral \u2014 no need to lean all the way back"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.414,
+      -0.188
+    ],
+    "scale": 1.26,
+    "files": {
+      "_": "anim/saddle.json"
+    },
+    "matWidth": 0.7,
+    "matLength": 2.25,
+    "matCenter": -0.11,
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Use a cushion under your hips and stay propped on your hands \u2014 skip if knees feel tight.",
+    "toned": true
+  },
+  {
+    "id": "half_saddle",
+    "family": "Saddles",
+    "title": "Half Saddle",
+    "sided": true,
+    "duration": 19.9,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 1.89
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 1.89,
+        "end": 4.2
+      },
+      {
+        "label": "Supported half saddle hold",
+        "start": 4.2,
+        "end": 16.2
+      },
+      {
+        "label": "Slowly release",
+        "start": 16.2,
+        "end": 19.9
+      }
+    ],
+    "cues": [
+      "Sit tall with one leg straight out in front of you",
+      "Bend the opposite knee gently beside your hip (sit on a cushion if needed)",
+      "Place your hands behind you for gentle support",
+      "Keep your spine long and lean back only a few inches"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.39,
+      0.125
+    ],
+    "scale": 1.061,
+    "files": {
+      "R": "anim/half_saddle_R.json",
+      "L": "anim/half_saddle_L.json"
+    },
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Sit on a folded blanket and stay upright on your hands \u2014 never force the knee.",
+    "toned": true
+  },
+  {
+    "id": "tall_saddle",
+    "family": "Saddles",
+    "title": "Tall Saddle",
+    "sided": false,
+    "duration": 25.47,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Sit back onto your heels",
+        "start": 1.033,
+        "end": 3.833
+      },
+      {
+        "label": "Lift your body upright",
+        "start": 3.833,
+        "end": 6.833
+      },
+      {
+        "label": "Tall saddle hold",
+        "start": 6.833,
+        "end": 18.833
+      },
+      {
+        "label": "Hands back to the floor",
+        "start": 18.833,
+        "end": 21.833
+      },
+      {
+        "label": "Come back to tabletop",
+        "start": 21.833,
+        "end": 24.633
+      },
+      {
+        "label": "Tabletop",
+        "start": 24.633,
+        "end": 25.467
+      }
+    ],
+    "cues": [
+      "Start on your hands and knees with your feet together",
+      "Sit back onto your heels",
+      "Lift your body upright and rest your hands on your thighs",
+      "Keep your spine tall; a cushion under the hips or knees helps if it's uncomfortable"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.434,
+      0.089
+    ],
+    "scale": 1.158,
+    "files": {
+      "_": "anim/tall_saddle.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Place a thick pillow or yoga block between your heels and sit on it.",
+    "toned": false
+  },
+  {
+    "id": "toe_saddle",
+    "family": "Saddles",
+    "title": "Toe Saddle",
+    "sided": false,
+    "duration": 30.27,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Knees wide, toes together",
+        "start": 1.033,
+        "end": 4.233
+      },
+      {
+        "label": "Tuck your toes under",
+        "start": 4.233,
+        "end": 5.833
+      },
+      {
+        "label": "Sit back onto your feet, spine tall",
+        "start": 5.833,
+        "end": 9.233
+      },
+      {
+        "label": "Toe saddle hold",
+        "start": 9.233,
+        "end": 21.233
+      },
+      {
+        "label": "Forward onto your hands",
+        "start": 21.233,
+        "end": 24.633
+      },
+      {
+        "label": "Untuck your toes",
+        "start": 24.633,
+        "end": 26.233
+      },
+      {
+        "label": "Knees back in",
+        "start": 26.233,
+        "end": 29.433
+      },
+      {
+        "label": "Tabletop",
+        "start": 29.433,
+        "end": 30.267
+      }
+    ],
+    "cues": [
+      "Start on your hands and knees",
+      "Spread your knees wide and bring your big toes together",
+      "Tuck your toes under your feet",
+      "Sit back onto your feet with your spine tall"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.459,
+      0.158
+    ],
+    "scale": 1.213,
+    "files": {
+      "_": "anim/toe_saddle.json"
+    },
+    "level": "deep",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Keep hands on the floor in front of you to take weight off your toes and knees.",
+    "toned": false
+  },
+  {
+    "id": "saddle_archer",
+    "family": "Saddles",
+    "title": "Saddle Archer",
+    "sided": true,
+    "duration": 34.27,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Knees wide, toes together",
+        "start": 1.033,
+        "end": 4.233
+      },
+      {
+        "label": "Sit back onto your feet",
+        "start": 4.233,
+        "end": 7.633
+      },
+      {
+        "label": "Right hand down the back, left hand up",
+        "start": 7.633,
+        "end": 11.233
+      },
+      {
+        "label": "Saddle archer hold",
+        "start": 11.233,
+        "end": 23.233
+      },
+      {
+        "label": "Release the arms",
+        "start": 23.233,
+        "end": 26.833
+      },
+      {
+        "label": "Forward onto your hands",
+        "start": 26.833,
+        "end": 30.233
+      },
+      {
+        "label": "Knees back in",
+        "start": 30.233,
+        "end": 33.433
+      },
+      {
+        "label": "Tabletop",
+        "start": 33.433,
+        "end": 34.267
+      }
+    ],
+    "cues": [
+      "Start on your hands and knees, knees wide and toes together",
+      "Sit on your feet with your spine tall",
+      "Reach your right arm up and bend it so the hand reaches the middle of your back",
+      "Reach your left arm down and behind, hand up toward the right; clasp if you can"
+    ],
+    "view": "back",
+    "focus": [
+      0.0,
+      0.546,
+      0.036
+    ],
+    "scale": 1.407,
+    "files": {
+      "R": "anim/saddle_archer_R.json",
+      "L": "anim/saddle_archer_L.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": false,
+    "wristFriendly": true,
+    "modTip": "Sit on a pillow or try seated Archer on a chair instead.",
+    "toned": false
+  },
+  {
+    "id": "down_dog",
+    "family": "Standing",
+    "title": "Down Dog",
+    "sided": false,
+    "duration": 21.07,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Tuck your toes under",
+        "start": 1.033,
+        "end": 2.433
+      },
+      {
+        "label": "Lift your knees, hips up and back",
+        "start": 2.433,
+        "end": 5.633
+      },
+      {
+        "label": "Down dog hold",
+        "start": 5.633,
+        "end": 15.633
+      },
+      {
+        "label": "Lower your knees",
+        "start": 15.633,
+        "end": 18.833
+      },
+      {
+        "label": "Untuck your toes",
+        "start": 18.833,
+        "end": 20.233
+      },
+      {
+        "label": "Tabletop",
+        "start": 20.233,
+        "end": 21.067
+      }
+    ],
+    "cues": [
+      "Start from your hands and knees",
+      "Tuck your toes under and press your tailbone toward the sky",
+      "Press your hands firmly into the floor, about shoulder-width apart",
+      "Press your heels down toward the floor, feet hip-width apart"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.432,
+      0.024
+    ],
+    "scale": 1.154,
+    "files": {
+      "_": "anim/down_dog.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": true,
+    "wristFriendly": false,
+    "modTip": "Place hands on a sturdy counter or chair back to take weight off your wrists.",
+    "toned": false
+  },
+  {
+    "id": "wide_down_dog",
+    "family": "Standing",
+    "title": "Wide Stance Down Dog",
+    "sided": false,
+    "duration": 30.27,
+    "phases": [
+      {
+        "label": "Tabletop",
+        "start": 0.0,
+        "end": 1.033
+      },
+      {
+        "label": "Tuck your toes under",
+        "start": 1.033,
+        "end": 2.433
+      },
+      {
+        "label": "Lift your knees, hips up and back",
+        "start": 2.433,
+        "end": 5.633
+      },
+      {
+        "label": "Walk your feet wide, soften the knees",
+        "start": 5.633,
+        "end": 9.233
+      },
+      {
+        "label": "Wide stance down dog hold",
+        "start": 9.233,
+        "end": 21.233
+      },
+      {
+        "label": "Feet back in",
+        "start": 21.233,
+        "end": 24.833
+      },
+      {
+        "label": "Lower your knees",
+        "start": 24.833,
+        "end": 28.033
+      },
+      {
+        "label": "Untuck your toes",
+        "start": 28.033,
+        "end": 29.433
+      },
+      {
+        "label": "Tabletop",
+        "start": 29.433,
+        "end": 30.267
+      }
+    ],
+    "cues": [
+      "Start with your hands and feet on the floor, hips pressing up toward the sky",
+      "Press your palms into the floor and your heels toward it",
+      "Walk your feet out to a comfortable width and soften your knees",
+      "Let your torso sink down and your head hang, arms straight"
+    ],
+    "view": "three",
+    "focus": [
+      0.0,
+      0.438,
+      0.01
+    ],
+    "scale": 1.169,
+    "files": {
+      "_": "anim/wide_down_dog.json"
+    },
+    "level": "moderate",
+    "kneeFriendly": true,
+    "wristFriendly": false,
+    "modTip": "Keep knees softly bent and heels lifted \u2014 no need for heels to touch the mat.",
+    "toned": false
+  },
+  {
+    "id": "standing_fold",
+    "family": "Standing",
+    "title": "Standing Forward Fold",
+    "sided": false,
+    "duration": 20.3,
+    "phases": [
+      {
+        "label": "Set up gently",
+        "start": 0.0,
+        "end": 1.98
+      },
+      {
+        "label": "Ease into the stretch",
+        "start": 1.98,
+        "end": 4.4
+      },
+      {
+        "label": "Soft-knee forward hang hold",
+        "start": 4.4,
+        "end": 16.4
+      },
+      {
+        "label": "Slowly release",
+        "start": 16.4,
+        "end": 20.3
+      }
+    ],
+    "cues": [
+      "Stand with your feet hip-width apart and bend your knees generously",
+      "Hinge gently forward from your hips",
+      "Let your arms hang comfortably toward your shins or rest hands on thighs",
+      "Rise back up slowly one vertebra at a time"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.8,
+      0.183
+    ],
+    "scale": 1.7,
+    "files": {
+      "_": "anim/standing_fold.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Bend knees generously and rest hands on your thighs or shins.",
+    "toned": true
+  },
+  {
+    "id": "bear",
+    "family": "Standing",
+    "title": "Bear Pose",
+    "sided": false,
+    "duration": 21.73,
+    "phases": [
+      {
+        "label": "Stand tall",
+        "start": 0.0,
+        "end": 1.533
+      },
+      {
+        "label": "Hinge forward, arms reach in line with your head",
+        "start": 1.533,
+        "end": 5.133
+      },
+      {
+        "label": "Bear hold",
+        "start": 5.133,
+        "end": 17.133
+      },
+      {
+        "label": "Stand back up",
+        "start": 17.133,
+        "end": 20.733
+      },
+      {
+        "label": "Stand tall",
+        "start": 20.733,
+        "end": 21.733
+      }
+    ],
+    "cues": [
+      "Stand tall, then hinge at your hips, pushing them back and softening your knees",
+      "Keep your back flat and your chest down",
+      "Reach your arms forward in line with your head",
+      "Bring your hands together, fingers up, palms out, and breathe"
+    ],
+    "view": "side",
+    "focus": [
+      0.0,
+      0.8,
+      0.376
+    ],
+    "scale": 1.7,
+    "files": {
+      "_": "anim/bear.json"
+    },
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Keep knees soft; rest hands on a chair back if reaching overhead feels heavy.",
+    "toned": false
+  },
+  {
+    "id": "standing_half_moon",
+    "family": "Standing",
+    "title": "Standing Side Bend",
+    "sided": true,
+    "duration": 15.0,
+    "phases": [
+      {
+        "label": "Stand with your feet apart",
+        "start": 0.0,
+        "end": 1.4
+      },
+      {
+        "label": "Reach and bend to your right",
+        "start": 1.4,
+        "end": 5.2
+      },
+      {
+        "label": "Stay in a comfortable stretch",
+        "start": 5.2,
+        "end": 10.1
+      },
+      {
+        "label": "Return to centre",
+        "start": 10.1,
+        "end": 13.9
+      },
+      {
+        "label": "Stand tall",
+        "start": 13.9,
+        "end": 15.0
+      }
+    ],
+    "cues": [
+      "Stand with your feet apart and your knees soft",
+      "Raise your left arm at a comfortable pace",
+      "Bend gently to your right and keep both feet down",
+      "Return to centre slowly and lower your arm"
+    ],
+    "view": "front",
+    "focus": [
+      0,
+      1.04,
+      0
+    ],
+    "scale": 1.5,
+    "files": {
+      "R": "anim/standing_half_moon_R.json",
+      "L": "anim/standing_half_moon_L.json"
+    },
+    "matWidth": 0.98,
+    "level": "gentle",
+    "kneeFriendly": true,
+    "wristFriendly": true,
+    "modTip": "Keep knees soft and hold the back of a chair for extra balance.",
+    "toned": false
+  }
+]

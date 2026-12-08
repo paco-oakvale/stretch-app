@@ -1,0 +1,2365 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pliability Flow">
+<meta name="theme-color" content="#09090b">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>pliability · 3D Mobility Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #131316;
+  --surface-2: #1c1c21;
+  --surface-3: #26262c;
+  --glass: rgba(16, 16, 20, 0.80);
+  --glass-strong: rgba(18, 18, 22, 0.93);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-hi: rgba(255, 255, 255, 0.17);
+  --ink: #ffffff;
+  --ink-soft: #d6d6de;
+  --muted: #9898a3;
+  --dim: #666672;
+  --volt: #edfd3a;
+  --volt-dim: rgba(237, 253, 58, 0.14);
+  --volt-border: rgba(237, 253, 58, 0.42);
+  --volt-ink: #09090b;
+  --safe: #34d399;
+  --safe-dim: rgba(52, 211, 153, 0.13);
+  --safe-border: rgba(52, 211, 153, 0.36);
+  --warn: #fbbf24;
+  --warn-dim: rgba(251, 191, 36, 0.13);
+  --muscle: #edfd3a;
+  --seg: rgba(255, 255, 255, 0.16);
+  --seg-past: rgba(255, 255, 255, 0.86);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
+  --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e7ebe8;
+  --surface: #ffffff;
+  --surface-2: #f2f4f2;
+  --surface-3: #e4e8e5;
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-strong: rgba(255, 255, 255, 0.95);
+  --border: rgba(17, 20, 22, 0.09);
+  --border-hi: rgba(17, 20, 22, 0.18);
+  --ink: #111316;
+  --ink-soft: #2e3339;
+  --muted: #5d646c;
+  --dim: #8b949d;
+  --volt: #111316;
+  --volt-dim: rgba(17, 19, 22, 0.08);
+  --volt-border: rgba(17, 19, 22, 0.34);
+  --volt-ink: #edfd3a;
+  --safe: #0d7a56;
+  --safe-dim: rgba(13, 122, 86, 0.10);
+  --safe-border: rgba(13, 122, 86, 0.32);
+  --warn: #b45309;
+  --warn-dim: rgba(180, 83, 9, 0.10);
+  --muscle: #df542b;
+  --seg: rgba(17, 19, 22, 0.14);
+  --seg-past: rgba(17, 19, 22, 0.72);
+  --shadow-lg: 0 20px 50px rgba(17, 20, 22, 0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 14px/1.45 var(--font-ui); overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, select, input { font-family: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
+
+.app { height: 100%; display: grid; grid-template-rows: 1fr auto; position: relative; }
+#stage { position: relative; min-height: 0; overflow: hidden; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+:root[data-theme="dark"] #stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse 72% 66% at 62% 52%, transparent 45%, rgba(6, 6, 8, 0.52) 100%);
+}
+:root[data-theme="dark"] body.in-session #stage::after {
+  background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 48%, rgba(5, 5, 7, 0.58) 100%);
+}
+
+/* Loading screen */
+.loading {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 30;
+  background: var(--bg); color: var(--muted); font-size: 13.5px; letter-spacing: 0.03em;
+}
+.loading-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.loading b { font-family: var(--font-num); font-weight: 600; color: var(--volt); }
+
+/* ---- Top Navigation Bar ---- */
+.topbar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 8;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 10px max(18px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+.brand-group { display: flex; align-items: center; gap: 10px; }
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px 6px 9px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.brand-mark { width: 22px; height: 22px; display: block; flex: none; }
+.brand-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+.brand-tag {
+  font-family: var(--font-num); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--volt);
+}
+:root[data-theme="light"] .brand-tag { color: var(--muted); }
+
+/* Desktop / Landscape Top App Navigation Tabs */
+.nav-tabs {
+  display: inline-flex; padding: 3px; border-radius: 999px; gap: 2px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.nav-tabs button {
+  border: none; background: transparent; color: var(--muted);
+  font: 600 12.5px var(--font-ui); padding: 5.5px 13px; border-radius: 999px;
+  cursor: pointer; white-space: nowrap; transition: background .16s, color .16s;
+}
+.nav-tabs button:hover { color: var(--ink); }
+.nav-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+.topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Weekly 7-dot streak pill */
+.week-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(18px); cursor: pointer;
+}
+.week-dots { display: flex; align-items: center; gap: 4.5px; }
+.week-dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--seg); }
+.week-dots i.today { box-shadow: 0 0 0 1.5px var(--ink); }
+.week-dots i.done { background: var(--volt); box-shadow: 0 0 8px rgba(237, 253, 58, 0.55); }
+:root[data-theme="light"] .week-dots i.done { background: var(--ink); box-shadow: none; }
+.week-label { font-family: var(--font-num); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.week-label b { color: var(--ink); font-weight: 600; }
+
+.ctrl-cluster {
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+}
+.chip {
+  font: 500 12px var(--font-ui); color: var(--muted);
+  background: transparent; border: 1px solid transparent;
+  border-radius: 999px; padding: 4.5px 10px; cursor: pointer;
+  white-space: nowrap; transition: background .15s, color .15s, border-color .15s;
+}
+.chip:hover { color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); border-color: var(--border-hi); }
+.chip.muscle-on[aria-pressed="true"] { background: var(--volt-dim); color: var(--muscle); border-color: var(--volt-border); }
+:root[data-theme="light"] .chip.muscle-on[aria-pressed="true"] { background: rgba(223, 84, 43, 0.14); color: var(--muscle); border-color: rgba(223, 84, 43, 0.45); }
+.chip.pill-solid { background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(16px); color: var(--ink-soft); }
+.chip.pill-solid[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* ---- Shared App Left Panel (Today / Programs / Explore / Progress) ---- */
+.app-panel {
+  position: absolute; top: 64px; left: max(18px, env(safe-area-inset-left, 0px)); bottom: 18px;
+  width: min(414px, calc(100% - 36px)); z-index: 5;
+  display: flex; flex-direction: column; gap: 11px;
+  padding: 16px 18px 16px; border-radius: 24px;
+  background: var(--glass-strong); border: 1px solid var(--border);
+  backdrop-filter: blur(26px) saturate(1.2); -webkit-backdrop-filter: blur(26px) saturate(1.2);
+  box-shadow: var(--shadow-lg);
+}
+.panel-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  padding-right: 3px; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent;
+}
+.panel-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+.today-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--bg);
+  font-size: 11px; font-weight: 700;
+}
+.today-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+.eyebrow-mono {
+  font-family: var(--font-num); font-size: 10.5px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.panel-title { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink); }
+.panel-sub { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.panel-sub b { font-family: var(--font-num); color: var(--ink-soft); font-weight: 600; }
+
+/* Comfort / Joint-Safety Bar */
+.safety-row { flex: none; display: flex; align-items: center; gap: 6px; }
+.level-seg {
+  flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+  padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.level-seg button {
+  border: none; background: transparent; color: var(--muted);
+  font: 600 11.5px var(--font-ui); padding: 5.5px 4px; border-radius: 9px;
+  cursor: pointer; transition: background .15s, color .15s;
+}
+.level-seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); }
+.level-seg button[data-level="gentle"][aria-pressed="true"] { background: var(--safe-dim); color: var(--safe); }
+.knee-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  padding: 6.5px 11px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  font: 600 11.5px var(--font-ui); cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.knee-btn[aria-pressed="true"] { background: var(--safe-dim); border-color: var(--safe-border); color: var(--safe); }
+
+/* Segmented Duration Control */
+.dur-seg {
+  flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.dur-seg button {
+  border: none; background: transparent; color: var(--muted);
+  font: 600 12px var(--font-num); padding: 5.5px 4px; border-radius: 9px;
+  cursor: pointer; transition: background .15s, color .15s;
+}
+.dur-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* Focus Icon Grid */
+.focus-grid { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.focus-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 4px 7px; border-radius: 13px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s, color .15s;
+}
+.focus-tile svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.focus-tile span { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.focus-tile[aria-pressed="true"] { border-color: var(--volt-border); background: var(--volt-dim); color: var(--volt); }
+:root[data-theme="light"] .focus-tile[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+
+.btn-shuffle {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4.5px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--ink-soft);
+  font: 600 11.5px var(--font-ui); cursor: pointer;
+}
+.btn-shuffle:hover { border-color: var(--border-hi); color: var(--ink); }
+
+/* Pose Sequence Rows */
+.flow-row {
+  display: grid; grid-template-columns: 28px 1fr auto auto; gap: 10px; align-items: center;
+  padding: 9px 10px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.flow-row:hover { border-color: var(--border-hi); background: var(--surface-3); }
+.flow-row.previewing {
+  border-color: var(--volt-border);
+  background: linear-gradient(90deg, var(--volt-dim) 0%, var(--surface-2) 68%);
+}
+.flow-idx {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--border);
+  font-family: var(--font-num); font-size: 11px; font-weight: 600; color: var(--muted);
+}
+.flow-row.previewing .flow-idx { background: var(--volt); border-color: var(--volt); color: var(--volt-ink); }
+.flow-name { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.flow-sub { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+.flow-dur {
+  font-family: var(--font-num); font-size: 11.5px; font-weight: 600; color: var(--ink-soft);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 3.5px 9px; cursor: pointer;
+}
+.flow-swap {
+  width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); cursor: pointer;
+  display: grid; place-items: center; font-size: 13px;
+}
+
+/* "Make It Easier" Senior Prop Tip Box */
+.tip-box {
+  flex: none; display: flex; align-items: flex-start; gap: 8px;
+  padding: 8px 11px; border-radius: 12px;
+  background: var(--safe-dim); border: 1px solid var(--safe-border);
+  font-size: 12px; line-height: 1.38; color: var(--ink-soft);
+}
+.tip-box b { color: var(--safe); font-weight: 700; white-space: nowrap; }
+
+/* Badges */
+.tag-safe {
+  font-family: var(--font-num); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
+  background: var(--safe-dim); color: var(--safe); border: 1px solid var(--safe-border);
+}
+.tag-mod {
+  font-family: var(--font-num); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
+  background: var(--warn-dim); color: var(--warn);
+}
+.tag-deep {
+  font-family: var(--font-num); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
+  background: var(--surface-3); color: var(--muted);
+}
+
+/* Volt CTA */
+.flow-cta { flex: none; display: flex; gap: 8px; padding-top: 2px; }
+.btn-volt {
+  flex: 1; height: 48px; border: none; border-radius: 999px;
+  background: var(--volt); color: var(--volt-ink);
+  font: 700 14.5px var(--font-ui); letter-spacing: -0.01em;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 26px rgba(237, 253, 58, 0.22);
+  transition: transform .14s, filter .14s;
+}
+:root[data-theme="light"] .btn-volt { box-shadow: 0 8px 22px rgba(17, 19, 22, 0.16); }
+.btn-volt:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.btn-volt svg { width: 13px; height: 13px; fill: currentColor; }
+.btn-ghost {
+  height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--ink);
+  font: 600 13px var(--font-ui); cursor: pointer;
+}
+
+/* ---- Programs Tab Cards ---- */
+.prog-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 13px 14px; border-radius: 16px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  cursor: pointer; transition: border-color .16s, background .16s;
+}
+.prog-card:hover { border-color: var(--border-hi); background: var(--surface-3); }
+.prog-card.selected { border-color: var(--volt-border); background: linear-gradient(135deg, var(--volt-dim) 0%, var(--surface-2) 65%); }
+.prog-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.prog-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.prog-desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.prog-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.prog-meta { font-family: var(--font-num); font-size: 11px; color: var(--ink-soft); }
+.prog-btns { display: flex; gap: 6px; }
+.btn-mini-volt {
+  flex: none; white-space: nowrap;
+  border: none; border-radius: 999px; padding: 6px 14px;
+  background: var(--volt); color: var(--volt-ink);
+  font: 700 12px var(--font-ui); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.btn-mini-ghost {
+  border: 1px solid var(--border-hi); border-radius: 999px; padding: 5.5px 11px;
+  background: var(--surface); color: var(--ink-soft);
+  font: 600 11.5px var(--font-ui); cursor: pointer;
+}
+
+/* ---- Explore (46-Pose Studio) Tab ---- */
+.search-input {
+  width: 100%; padding: 9px 13px; border-radius: 12px;
+  border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--ink);
+  font-size: 13.5px; flex: none;
+}
+.search-input::placeholder { color: var(--dim); }
+.filter-strip {
+  flex: none; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+}
+.filter-strip::-webkit-scrollbar { display: none; }
+.filter-strip .chip { flex: none; background: var(--surface-2); border-color: var(--border); padding: 4.5px 11px; font-size: 11.5px; }
+.filter-strip .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.ex-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; border-radius: 13px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.ex-card:hover { border-color: var(--border-hi); }
+.ex-card.active { border-color: var(--volt-border); background: linear-gradient(90deg, var(--volt-dim) 0%, var(--surface-2) 60%); }
+.ex-card-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.ex-card-sub { font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+.ex-detail {
+  flex: none; display: flex; flex-direction: column; gap: 7px;
+  padding: 11px 12px; border-radius: 15px;
+  background: var(--surface-2); border: 1px solid var(--border-hi);
+}
+.ex-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ex-detail-phase { font-size: 15px; font-weight: 700; color: var(--ink); }
+.muscles-bar { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.mtag {
+  font-family: var(--font-num); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--volt);
+  background: var(--volt-dim); border: 1px solid var(--volt-border);
+  padding: 2px 7px; border-radius: 999px;
+}
+:root[data-theme="light"] .mtag { color: var(--muscle); background: rgba(223, 84, 43, 0.12); border-color: rgba(223, 84, 43, 0.35); }
+.ex-cues { margin: 0; padding: 0 0 0 16px; font-size: 12px; line-height: 1.42; color: var(--muted); max-height: 78px; overflow-y: auto; }
+
+/* ---- Progress & Settings Tab ---- */
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: none; }
+.stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 12px 8px; text-align: center; }
+.stat-box b { display: block; font-family: var(--font-num); font-size: 22px; font-weight: 700; color: var(--volt); }
+:root[data-theme="light"] .stat-box b { color: var(--ink); }
+.stat-box span { font-family: var(--font-num); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.pref-card {
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 12px 13px; border-radius: 15px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-soft); }
+.pref-row small { display: block; font-size: 11px; color: var(--muted); }
+.hist-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.hist-row span { color: var(--muted); font-family: var(--font-num); font-size: 11px; }
+
+/* Preview Pill */
+.preview-pill {
+  position: absolute; bottom: 18px; right: 20px; z-index: 4;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 13px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(16px); font-size: 12px; color: var(--muted); pointer-events: none;
+}
+.preview-pill b { color: var(--ink); font-weight: 600; }
+.preview-pill span.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--volt); }
+
+/* ---- Active Guided Session Player ---- */
+.sess-top-progress {
+  position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 16px; right: 16px; z-index: 9;
+  display: flex; gap: 4px; height: 4px;
+}
+.sess-top-progress i { display: block; height: 100%; border-radius: 999px; background: var(--seg); cursor: pointer; overflow: hidden; }
+.sess-top-progress i b { display: block; height: 100%; width: 0%; border-radius: 999px; background: var(--volt); transition: width .18s linear; }
+.sess-top-progress i.past b { width: 100%; background: var(--seg-past); }
+
+.sess-topbar {
+  position: absolute; top: calc(22px + env(safe-area-inset-top, 0px));
+  left: max(18px, env(safe-area-inset-left, 0px)); z-index: 8;
+  display: flex; align-items: center; gap: 10px;
+}
+.btn-end-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(18px); color: var(--ink-soft); font: 600 12px var(--font-ui); cursor: pointer;
+}
+.sess-step-pill {
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(18px); font-family: var(--font-num); font-size: 11px; color: var(--muted);
+}
+.sess-step-pill b { color: var(--ink); font-weight: 600; }
+
+.sess-hud {
+  position: absolute; bottom: 22px; left: max(20px, env(safe-area-inset-left, 0px)); z-index: 6;
+  width: min(390px, calc(100% - 40px));
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 16px 20px; border-radius: 22px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(22px) saturate(1.15); box-shadow: var(--shadow-lg);
+}
+.sess-timer-row { display: flex; align-items: center; gap: 16px; }
+.ring-wrap { position: relative; width: 78px; height: 78px; flex: none; display: grid; place-items: center; }
+.ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--seg); stroke-width: 4; }
+.ring-fg {
+  fill: none; stroke: var(--volt); stroke-width: 4.5; stroke-linecap: round;
+  transition: stroke-dashoffset .2s linear; filter: drop-shadow(0 0 6px rgba(237, 253, 58, 0.35));
+}
+:root[data-theme="light"] .ring-fg { filter: none; }
+.ring-time { font-family: var(--font-num); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.sess-meta-col { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sess-side {
+  align-self: flex-start; font-family: var(--font-num); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--volt); background: var(--volt-dim); border: 1px solid var(--volt-border);
+  padding: 2.5px 9px; border-radius: 999px;
+}
+:root[data-theme="light"] .sess-side { background: var(--surface-3); color: var(--ink); border-color: var(--border-hi); }
+.sess-title { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink); }
+.breath-bar {
+  display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; font-weight: 500; color: var(--ink-soft);
+}
+.breath-orb {
+  width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--volt);
+  box-shadow: 0 0 12px rgba(237, 253, 58, 0.65); transition: transform 1.2s ease-in-out, opacity 1.2s ease-in-out;
+}
+:root[data-theme="light"] .breath-orb { box-shadow: none; }
+.sess-cue { font-size: 13.5px; color: var(--ink-soft); line-height: 1.4; }
+.sess-tip { font-size: 11.5px; color: var(--safe); line-height: 1.35; }
+
+.sess-dock {
+  position: absolute; bottom: 22px; right: max(20px, env(safe-area-inset-right, 0px)); z-index: 6;
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(22px); box-shadow: var(--shadow-lg);
+}
+.sess-ctrl { display: flex; align-items: center; gap: 6px; }
+.dock-divider { width: 1px; height: 22px; background: var(--border-hi); margin: 0 2px; }
+.btn-play-volt {
+  width: 46px; height: 46px; border-radius: 50%; border: none;
+  background: var(--volt); color: var(--volt-ink); cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 6px 20px rgba(237, 253, 58, 0.28);
+}
+.btn-play-volt svg { width: 17px; height: 17px; fill: currentColor; }
+.btn-icon {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--ink-soft); cursor: pointer; display: grid; place-items: center; font-size: 12px;
+}
+
+.trans-banner {
+  position: absolute; top: calc(74px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; padding: 11px 16px 11px 14px; border-radius: 999px;
+  background: var(--glass-strong); border: 1px solid var(--volt-border);
+  backdrop-filter: blur(22px); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  z-index: 9; max-width: calc(100% - 32px);
+}
+.trans-count {
+  width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--volt); color: var(--volt-ink); font-family: var(--font-num); font-size: 16px; font-weight: 700;
+}
+.trans-label { font-size: 14px; font-weight: 700; color: var(--ink); }
+.trans-sub { font-size: 11.5px; color: var(--muted); }
+
+.upnext-pill {
+  position: absolute; bottom: 82px; right: max(20px, env(safe-area-inset-right, 0px)); z-index: 6;
+  display: inline-flex; align-items: center; gap: 10px; padding: 9px 15px; border-radius: 999px;
+  background: var(--glass-strong); border: 1px solid var(--volt-border); backdrop-filter: blur(18px);
+  transition: bottom .35s ease;
+}
+body.in-session.chrome-idle .upnext-pill { bottom: 26px; }
+.upnext-tag { font-family: var(--font-num); font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--volt); }
+.upnext-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+
+/* Milestone Complete Modal */
+.complete-modal {
+  position: absolute; inset: 0; z-index: 15; display: grid; place-items: center; padding: 20px;
+  background: rgba(6, 6, 8, 0.74); backdrop-filter: blur(18px);
+}
+:root[data-theme="light"] .complete-modal { background: rgba(231, 235, 232, 0.78); }
+.complete-card {
+  position: relative; overflow: hidden; width: min(400px, 100%);
+  background: var(--surface); border: 1px solid var(--border-hi); border-radius: 28px;
+  padding: 28px 24px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 15px;
+  box-shadow: var(--shadow-lg);
+}
+.complete-glow {
+  position: absolute; top: -64px; left: 50%; transform: translateX(-50%);
+  width: 240px; height: 150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(237, 253, 58, 0.32) 0%, transparent 72%);
+}
+.complete-badge {
+  position: relative; width: 56px; height: 56px; border-radius: 18px;
+  background: var(--volt); color: var(--volt-ink); display: grid; place-items: center;
+  box-shadow: 0 10px 30px rgba(237, 253, 58, 0.34);
+}
+.complete-badge svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.complete-card h2 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
+.complete-sub { font-size: 13.5px; color: var(--muted); max-width: 290px; }
+.complete-week { display: flex; gap: 8px; padding: 10px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.cw-day { display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: var(--font-num); font-size: 10px; color: var(--dim); }
+.cw-day i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--seg); }
+.cw-day.done { color: var(--ink); }
+.cw-day.done i { background: var(--volt); box-shadow: 0 0 10px rgba(237, 253, 58, 0.55); }
+.complete-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.complete-stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 6px; }
+.complete-stat b { display: block; font-family: var(--font-num); font-size: 20px; font-weight: 700; color: var(--volt); }
+:root[data-theme="light"] .complete-stat b { color: var(--ink); }
+.complete-stat span { font-family: var(--font-num); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.complete-actions { width: 100%; display: flex; gap: 8px; }
+
+/* Explore Timeline Dock (only visible in Explore tab) */
+.dock {
+  background: var(--surface); border-top: 1px solid var(--border); z-index: 6;
+  padding-block: 9px calc(9px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+}
+.btn-lib-play {
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: var(--volt); color: var(--volt-ink); cursor: pointer; display: grid; place-items: center;
+}
+.btn-lib-play svg { width: 15px; height: 15px; fill: currentColor; }
+.track { min-width: 0; display: grid; gap: 5px; }
+.segs { display: flex; gap: 3px; height: 5px; }
+.segs i { display: block; height: 100%; background: var(--seg); border-radius: 3px; cursor: pointer; }
+.segs i.on { background: var(--volt); }
+.segs i.past { background: var(--seg-past); }
+input[type=range] { width: 100%; accent-color: var(--volt); margin: 0; }
+.meta { display: flex; gap: 10px; align-items: center; font-family: var(--font-num); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.speed { display: flex; gap: 4px; }
+
+/* Native Mobile Bottom Tab Bar (Hidden on Desktop/Landscape & Active Sessions) */
+.bottom-nav {
+  display: none;
+  background: var(--surface); border-top: 1px solid var(--border); z-index: 10;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(4, 1fr); gap: 4px;
+}
+.bottom-nav button {
+  border: none; background: transparent; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 5px 4px; border-radius: 12px; cursor: pointer;
+  font: 600 10.5px var(--font-ui); transition: color .15s, background .15s;
+}
+.bottom-nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bottom-nav button[aria-pressed="true"] { color: var(--volt); }
+:root[data-theme="light"] .bottom-nav button[aria-pressed="true"] { color: var(--ink); }
+
+/* Active session chrome & TV mode */
+body.in-session .topbar .brand-group,
+body.in-session .topbar .week-pill { display: none; }
+body.in-session .topbar { top: 14px; justify-content: flex-end; }
+.sess-topbar, .sess-dock, body.in-session .topbar { transition: opacity .35s ease, transform .35s ease; }
+body.in-session.chrome-idle .sess-topbar,
+body.in-session.chrome-idle .sess-dock,
+body.in-session.chrome-idle .topbar { opacity: 0; pointer-events: none; transform: translateY(4px); }
+
+/* ---- TV / 10-Foot Cinema Mode ---- */
+body.in-session.tv-mode .sess-top-progress { height: 5px; left: 22px; right: 22px; }
+body.in-session.tv-mode .sess-hud {
+  width: min(470px, calc(100% - 44px)); padding: 16px 22px; border-radius: 26px;
+  background: linear-gradient(135deg, rgba(12, 12, 16, 0.84) 0%, rgba(12, 12, 16, 0.58) 100%);
+  bottom: 28px; left: max(28px, env(safe-area-inset-left, 0px));
+}
+:root[data-theme="light"] body.in-session.tv-mode .sess-hud { background: rgba(255, 255, 255, 0.88); }
+body.in-session.tv-mode .ring-wrap { width: 96px; height: 96px; }
+body.in-session.tv-mode .ring-time { font-size: 26px; }
+body.in-session.tv-mode .sess-side { font-size: 11px; padding: 3px 11px; }
+body.in-session.tv-mode .sess-title { font-size: 30px; letter-spacing: -0.035em; }
+body.in-session.tv-mode .breath-bar { padding: 10px 14px; font-size: 14.5px; }
+body.in-session.tv-mode .sess-cue { font-size: 15.5px; }
+body.in-session.tv-mode .sess-tip { font-size: 13px; }
+body.in-session.tv-mode .trans-banner { top: calc(70px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); padding: 16px 24px; gap: 18px; border-radius: 999px; }
+body.in-session.tv-mode .trans-count { width: 54px; height: 54px; font-size: 24px; }
+body.in-session.tv-mode .trans-label { font-size: 20px; }
+body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
+
+/* ---- Mobile Landscape (AirPlay / HDMI 16:9 Phone -> TV Mirroring) ---- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar { padding: 6px max(14px, env(safe-area-inset-right, 0px)) 4px max(14px, env(safe-area-inset-left, 0px)); }
+  .brand { padding: 4px 9px 4px 7px; }
+  .brand-mark { width: 18px; height: 18px; }
+  .brand-name { font-size: 13px; }
+  .brand-tag { display: none; }
+  .nav-tabs button { padding: 3.5px 9px; font-size: 11px; }
+  .week-pill { padding: 4px 9px; }
+  .week-label { font-size: 10px; }
+  body:not(.in-session) #cam-cluster { display: none; }
+  #cam-cluster .chip, #disp-cluster .chip { padding: 3.5px 8px; font-size: 11px; }
+
+  .app-panel {
+    top: 46px; bottom: 10px; left: max(12px, env(safe-area-inset-left, 0px));
+    width: 326px; padding: 10px 12px; gap: 6px; border-radius: 18px;
+  }
+  .panel-title { font-size: 17px; }
+  .panel-sub { font-size: 11px; }
+  .level-seg button, .knee-btn { padding: 4px 6px; font-size: 10.5px; }
+  .dur-seg button { padding: 4px 2px; font-size: 11px; }
+  .focus-grid { gap: 4px; }
+  .focus-tile { padding: 5px 2px 4px; border-radius: 10px; gap: 2px; }
+  .focus-tile svg { width: 14px; height: 14px; }
+  .focus-tile span { font-size: 9.5px; }
+  .flow-row { padding: 6px 8px; gap: 8px; border-radius: 10px; }
+  .flow-idx { width: 20px; height: 20px; font-size: 10px; }
+  .flow-name { font-size: 12px; }
+  .flow-sub { font-size: 10px; }
+  .tip-box { padding: 5px 8px; font-size: 10.5px; }
+  .btn-volt { height: 38px; font-size: 13px; }
+  .preview-pill { bottom: 10px; right: 14px; padding: 4px 10px; font-size: 11px; }
+
+  .sess-top-progress { top: 6px; left: 14px; right: 14px; height: 4px; }
+  .sess-topbar { top: 16px; left: max(14px, env(safe-area-inset-left, 0px)); gap: 6px; }
+  body.in-session .topbar { top: 16px; padding: 0 max(14px, env(safe-area-inset-right, 0px)); }
+  .btn-end-pill { padding: 4px 10px; font-size: 11px; }
+  .sess-step-pill { padding: 4px 9px; font-size: 10.5px; }
+
+  .sess-hud, body.in-session.tv-mode .sess-hud {
+    bottom: 14px; left: max(14px, env(safe-area-inset-left, 0px));
+    width: min(335px, 45vw); padding: 10px 14px; gap: 5px; border-radius: 18px;
+  }
+  .ring-wrap, body.in-session.tv-mode .ring-wrap { width: 64px; height: 64px; }
+  .ring-time, body.in-session.tv-mode .ring-time { font-size: 17.5px; }
+  .sess-title, body.in-session.tv-mode .sess-title { font-size: 18.5px; }
+  .breath-bar, body.in-session.tv-mode .breath-bar { padding: 5px 9px; font-size: 11.5px; }
+  .sess-cue, body.in-session.tv-mode .sess-cue { font-size: 11.5px; }
+  .sess-tip, body.in-session.tv-mode .sess-tip { font-size: 10.5px; }
+
+  .sess-dock { bottom: 14px; right: max(14px, env(safe-area-inset-right, 0px)); padding: 6px 10px; gap: 6px; }
+  .btn-play-volt { width: 38px; height: 38px; }
+  .btn-icon { width: 30px; height: 30px; }
+  .sess-dock .chip { padding: 3.5px 8px; font-size: 11px; }
+  .trans-banner, body.in-session.tv-mode .trans-banner { top: 52px; padding: 10px 16px; gap: 12px; }
+  .trans-count, body.in-session.tv-mode .trans-count { width: 38px; height: 38px; font-size: 17px; }
+}
+
+/* ---- Mobile Portrait (Native Full App Shell <= 680px) ---- */
+@media (max-width: 680px) and (orientation: portrait) {
+  .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 6px; gap: 6px; }
+  .brand { padding: 5px 10px 5px 7px; }
+  .brand-tag { display: none; }
+  .brand-name { font-size: 13.5px; }
+  .nav-tabs { display: none; }
+  .week-pill { padding: 5px 10px; gap: 6px; }
+  body:not(.in-session) #cam-cluster,
+  body:not(.in-session) #disp-cluster { display: none; }
+  .preview-pill { display: none; }
+
+  .bottom-nav { display: grid; }
+  body.in-session .bottom-nav { display: none; }
+
+  /* Full-width bottom sheet sitting neatly above native bottom tab bar */
+  .app-panel {
+    top: auto; bottom: 0; left: 0; right: 0; width: 100%;
+    max-height: 58%;
+    border-radius: 24px 24px 0 0; border-bottom: none; border-left: none; border-right: none;
+    padding: 13px 14px 12px; gap: 8px;
+  }
+  /* Programs & Progress get more room to browse comfortably */
+  #panel-programs, #panel-progress { max-height: 72%; }
+  .panel-title { font-size: 19.5px; }
+  .panel-sub { font-size: 11.5px; }
+  .level-seg button, .knee-btn { padding: 5px 7px; font-size: 11px; }
+  .dur-seg button { padding: 5px 2px; font-size: 11.5px; }
+  .focus-grid { gap: 5px; }
+  .focus-tile { padding: 6.5px 2px 5.5px; border-radius: 11px; gap: 2.5px; }
+  .focus-tile svg { width: 15px; height: 15px; }
+  .focus-tile span { font-size: 9.5px; }
+  .flow-row { padding: 7px 9px; gap: 8px; border-radius: 12px; }
+  .flow-idx { width: 22px; height: 22px; font-size: 10px; }
+  .flow-name { font-size: 13px; }
+  .tip-box { padding: 6.5px 9px; font-size: 11px; }
+  .btn-volt { height: 44px; font-size: 14px; }
+
+  /* Active Mobile Player */
+  body.in-session .topbar { top: calc(16px + env(safe-area-inset-top, 0px)); padding: 0 12px; }
+  body.in-session #cam-cluster { display: none; }
+  body.in-session #tog-theme, body.in-session #m-gavin { display: none; }
+  body.in-session #disp-cluster .chip { padding: 4.5px 9px; font-size: 11px; }
+  .upnext-pill { display: none !important; }
+  .sess-topbar { top: calc(16px + env(safe-area-inset-top, 0px)); left: 12px; gap: 6px; }
+  .btn-end-pill { padding: 5px 10px; font-size: 11.5px; }
+  .sess-step-pill { padding: 5px 10px; font-size: 10.5px; }
+
+  .sess-hud, body.in-session.tv-mode .sess-hud {
+    left: 12px; right: 12px; width: auto;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    padding: 11px 14px; gap: 6px; border-radius: 18px;
+  }
+  .ring-wrap, body.in-session.tv-mode .ring-wrap { width: 56px; height: 56px; }
+  .ring-time, body.in-session.tv-mode .ring-time { font-size: 15px; }
+  .sess-title, body.in-session.tv-mode .sess-title { font-size: 17.5px; }
+  .breath-bar, body.in-session.tv-mode .breath-bar { padding: 5.5px 10px; font-size: 11.5px; }
+  .sess-cue, body.in-session.tv-mode .sess-cue { font-size: 12px; }
+  .sess-tip, body.in-session.tv-mode .sess-tip { font-size: 11px; }
+
+  .sess-dock { left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); justify-content: space-between; padding: 7px 10px; gap: 6px; }
+  .dock-divider { display: none; }
+  .btn-play-volt { width: 42px; height: 42px; }
+  .btn-icon { width: 32px; height: 32px; }
+  .sess-dock .chip { padding: 4px 8px; font-size: 11px; }
+
+  .dock { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head><body>
+<div class="app">
+  <div id="stage">
+    <div id="diag" hidden style="position:absolute;left:16px;bottom:8px;font:11px ui-monospace,monospace;color:#f87171;max-width:90%;white-space:pre-wrap;z-index:28"></div>
+    <div class="loading" id="loading">
+      <div class="loading-inner">
+        <svg width="38" height="38" viewBox="0 0 32 32" fill="none">
+          <rect x="6" y="15" width="13" height="6" rx="3" transform="rotate(-28 6 15)" fill="#edfd3a"/>
+          <rect x="12" y="9" width="14" height="6" rx="3" transform="rotate(-28 12 9)" fill="#ffffff"/>
+        </svg>
+        <span>Loading Mobility Studio · <b id="pct">0%</b></span>
+      </div>
+    </div>
+
+    <!-- Top App Header -->
+    <header class="topbar" id="topbar">
+      <div class="brand-group">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="4" y="14.5" width="11.5" height="5" rx="2.5" transform="rotate(-28 4 14.5)" fill="var(--volt)"/>
+            <rect x="10.5" y="9" width="13" height="5" rx="2.5" transform="rotate(-28 10.5 9)" fill="var(--ink)"/>
+          </svg>
+          <span class="brand-name">pliability</span>
+          <span class="brand-tag">flow</span>
+        </div>
+        <nav class="nav-tabs" role="tablist" aria-label="App navigation" id="top-nav">
+          <button data-tab="today" aria-pressed="true">Today</button>
+          <button data-tab="programs" aria-pressed="false">Programs</button>
+          <button data-tab="explore" aria-pressed="false">Explore</button>
+          <button data-tab="progress" aria-pressed="false">Progress</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="week-pill" id="week-pill" title="View weekly progress">
+          <div class="week-dots" id="week-dots"></div>
+          <span class="week-label" id="week-label"><b>0</b> of 7</span>
+        </div>
+        <div class="ctrl-cluster" id="cam-cluster" role="group" aria-label="Camera angle">
+          <button class="chip" id="v-three" aria-pressed="true">¾</button>
+          <button class="chip" id="v-side" aria-pressed="false">Side</button>
+          <button class="chip" id="v-front" aria-pressed="false">Front</button>
+          <button class="chip" id="v-back" aria-pressed="false">Back</button>
+          <button class="chip" id="v-top" aria-pressed="false">Top</button>
+        </div>
+        <div class="ctrl-cluster" id="disp-cluster" role="group" aria-label="Studio display">
+          <button class="chip" id="btn-tv" aria-pressed="false" title="TV / 10-foot cinema mode (T)">TV</button>
+          <button class="chip" id="tog-theme" aria-pressed="false" title="Toggle Dark / Light studio">Light</button>
+          <button class="chip muscle-on" id="tog-muscles" aria-pressed="false" title="Highlight target muscles">Muscles</button>
+          <button class="chip" id="m-gavin" aria-pressed="false" title="Toggle Gavin figure">Gavin</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ TAB 1: TODAY (Daily Flow Builder) ============ -->
+    <aside class="app-panel" id="panel-today" hidden>
+      <div class="panel-head-row">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="today-pill"><span class="today-dot"></span>Today</span>
+          <span class="eyebrow-mono" id="today-greet">Daily Session</span>
+        </div>
+        <button class="btn-shuffle" id="btn-shuffle" title="Generate a fresh randomized routine">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          Shuffle
+        </button>
+      </div>
+
+      <div style="flex:none">
+        <h1 class="panel-title" id="flow-title">Daily Mobility Flow</h1>
+        <div class="panel-sub">
+          <b id="flow-summary">20:00 · 6 poses</b>
+          <span>·</span>
+          <span>2–3 min gentle holds</span>
+        </div>
+      </div>
+
+      <!-- Senior-Friendly Joint Comfort Controls -->
+      <div class="safety-row">
+        <div class="level-seg" role="group" aria-label="Comfort level" id="level-pills">
+          <button data-level="gentle" aria-pressed="true" title="Joint-safe gentle stretches (recommended)">Gentle</button>
+          <button data-level="balanced" aria-pressed="false" title="Gentle + moderate stretches">Balanced</button>
+          <button data-level="full" aria-pressed="false" title="All 46 stretches (toned down safely)">Full</button>
+        </div>
+        <button class="knee-btn" id="btn-knee-safe" aria-pressed="false" title="Avoid all floor kneeling & deep knee bends">Knee-Safe</button>
+      </div>
+
+      <div class="dur-seg" role="group" aria-label="Session duration" id="dur-pills">
+        <button data-min="10" aria-pressed="false">10 min</button>
+        <button data-min="15" aria-pressed="false">15 min</button>
+        <button data-min="20" aria-pressed="true">20 min</button>
+        <button data-min="30" aria-pressed="false">30 min</button>
+      </div>
+
+      <div class="focus-grid" role="group" aria-label="Focus area" id="focus-pills">
+        <button class="focus-tile" data-focus="full" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M7 9.5h10M12 9.5v5.5m0 0-3 5.5m3-5.5 3 5.5"/></svg>
+          <span>Full Body</span>
+        </button>
+        <button class="focus-tile" data-focus="hips" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M6 7c0 3 2.5 5 6 5s6-2 6-5"/><path d="M9 12l-2 8M15 12l2 8"/></svg>
+          <span>Hips</span>
+        </button>
+        <button class="focus-tile" data-focus="upper" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2"/><path d="M5 12c1.5-2.5 4-3.5 7-3.5s5.5 1 7 3.5"/><path d="M8.5 10.5v7M15.5 10.5v7"/></svg>
+          <span>Upper</span>
+        </button>
+        <button class="focus-tile" data-focus="spine" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M12 4c-2 2.5-2 5.5 0 8s2 5.5 0 8"/><circle cx="12" cy="7" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="17" r="1"/></svg>
+          <span>Spine</span>
+        </button>
+        <button class="focus-tile" data-focus="recovery" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <span>Recovery</span>
+        </button>
+      </div>
+
+      <div class="panel-scroll" id="flow-list"></div>
+
+      <div class="tip-box" id="today-tip">
+        <b>Tip:</b> <span id="today-tip-text">Move slowly and use a cushion or folded towel whenever you want extra support.</span>
+      </div>
+
+      <div class="flow-cta">
+        <button class="btn-volt" id="btn-start-flow">
+          <svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg>
+          <span id="btn-start-label">Start 20-min Session</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============ TAB 2: PROGRAMS (Curated Mobility Paths) ============ -->
+    <aside class="app-panel" id="panel-programs" hidden>
+      <div class="panel-head-row">
+        <span class="eyebrow-mono">Guided Programs</span>
+        <span class="tag-safe">Joint-Safe Curated</span>
+      </div>
+      <div style="flex:none">
+        <h1 class="panel-title">Mobility Paths</h1>
+        <div class="panel-sub">Thoughtfully sequenced flows for everyday comfort & longevity</div>
+      </div>
+      <div class="panel-scroll" id="programs-list"></div>
+    </aside>
+
+    <!-- ============ TAB 3: EXPLORE (Full 46-Pose Studio Browser) ============ -->
+    <aside class="app-panel" id="panel-explore" hidden>
+      <div class="panel-head-row">
+        <span class="eyebrow-mono">46-Pose 3D Studio</span>
+        <div class="speed" role="group" aria-label="Side" id="sides">
+          <button class="chip pill-solid" id="sd-R" aria-pressed="true" style="padding:3px 9px;font-size:11px">Right</button>
+          <button class="chip pill-solid" id="sd-L" aria-pressed="false" style="padding:3px 9px;font-size:11px">Left</button>
+        </div>
+      </div>
+      <input type="search" class="search-input" id="explore-search" placeholder="Search stretches (e.g. Pigeon, Hip, Spine)…">
+      <div class="filter-strip" id="explore-filters">
+        <button class="chip" data-ef="all" aria-pressed="true">All (46)</button>
+        <button class="chip" data-ef="gentle" aria-pressed="false">Gentle</button>
+        <button class="chip" data-ef="knee" aria-pressed="false">Knee-Safe</button>
+        <button class="chip" data-ef="Standing" aria-pressed="false">Standing</button>
+        <button class="chip" data-ef="Seated" aria-pressed="false">Seated</button>
+        <button class="chip" data-ef="Lying down" aria-pressed="false">Lying</button>
+        <button class="chip" data-ef="Kneeling" aria-pressed="false">Kneeling</button>
+        <button class="chip" data-ef="Lunges & hips" aria-pressed="false">Hips</button>
+      </div>
+      <div class="panel-scroll" id="explore-list"></div>
+      <div class="ex-detail" id="ex-detail">
+        <div class="ex-detail-head">
+          <div>
+            <div class="ex-detail-phase" id="phase">Loading</div>
+            <div class="muscles-bar" id="muscles-bar" style="margin-top:3px"></div>
+          </div>
+          <button class="btn-mini-volt" id="btn-practice-one">▶ 2 min</button>
+        </div>
+        <ol class="ex-cues" id="cues"></ol>
+        <div class="tip-box" style="padding:6px 9px;font-size:11.5px">
+          <b>Easier:</b> <span id="explore-tip-text"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ TAB 4: PROGRESS & SETTINGS ============ -->
+    <aside class="app-panel" id="panel-progress" hidden>
+      <div class="panel-head-row">
+        <span class="eyebrow-mono">Your Mobility Profile</span>
+        <span class="tag-safe" id="prof-level-badge">Gentle Mode</span>
+      </div>
+      <div style="flex:none">
+        <h1 class="panel-title">Progress & Settings</h1>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><b id="prof-streak">0</b><span>Day Streak</span></div>
+        <div class="stat-box"><b id="prof-mins">0</b><span>Minutes</span></div>
+        <div class="stat-box"><b id="prof-sessions">0</b><span>Sessions</span></div>
+      </div>
+      <div class="panel-scroll">
+        <div class="pref-card">
+          <div class="eyebrow-mono">This Week</div>
+          <div class="complete-week" id="prof-week" style="justify-content:space-between;width:100%"></div>
+        </div>
+        <div class="pref-card">
+          <div class="eyebrow-mono">Comfort & Audio Defaults</div>
+          <div class="pref-row">
+            <div>Knee-Safe Flows Only<small>Skip kneeling & deep knee bends</small></div>
+            <button class="chip pill-solid" id="pref-knee" aria-pressed="false">Off</button>
+          </div>
+          <div class="pref-row">
+            <div>Spoken Voice Coach<small>Eyes-free cues over TV speakers</small></div>
+            <button class="chip pill-solid" id="pref-voice" aria-pressed="true">On</button>
+          </div>
+          <div class="pref-row">
+            <div>Singing-Bowl Chimes<small>Calm start, halfway & switch bells</small></div>
+            <button class="chip pill-solid" id="pref-chimes" aria-pressed="true">On</button>
+          </div>
+          <div class="pref-row">
+            <div>Studio Appearance<small>OLED Dark (recommended for TV)</small></div>
+            <button class="chip pill-solid" id="pref-theme" aria-pressed="false">Dark</button>
+          </div>
+        </div>
+        <div class="pref-card">
+          <div class="eyebrow-mono">TV & AirPlay Casting</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.45">
+            Mirror your phone to your TV via AirPlay or HDMI and <b>rotate your phone sideways</b> for an automatic 16:9 living-room TV player with oversized timers and screen wake lock.
+          </div>
+          <button class="btn-mini-volt" id="btn-launch-tv" style="align-self:flex-start;padding:8px 15px">▶ Start Today’s Flow in TV Mode</button>
+        </div>
+        <div class="pref-card">
+          <div class="eyebrow-mono">Recent Sessions</div>
+          <div id="prof-history" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Desktop Preview Pill -->
+    <div class="preview-pill" id="preview-pill" hidden>
+      <span class="dot"></span>
+      <span>Previewing <b id="preview-name">Pigeon</b> · drag to orbit</span>
+    </div>
+
+    <!-- ============ ACTIVE GUIDED SESSION PLAYER ============ -->
+    <div class="sess-top-progress" id="sess-segs" hidden></div>
+
+    <div class="sess-topbar" id="sess-topbar" hidden>
+      <button class="btn-end-pill" id="sess-end" title="End session">✕ End</button>
+      <div class="sess-step-pill"><b id="sess-step-label">1/8</b> · <span id="sess-rem-total">20:00 left</span></div>
+    </div>
+
+    <div class="trans-banner" id="trans-banner" hidden>
+      <span class="trans-count" id="trans-count">15</span>
+      <div>
+        <div class="trans-label" id="trans-label">Switch Sides</div>
+        <div class="trans-sub" id="trans-sub">Take your time and settle in comfortably</div>
+      </div>
+      <button class="chip pill-solid" id="btn-skip-trans">Skip</button>
+    </div>
+
+    <div class="sess-hud" id="sess-hud" hidden>
+      <div class="sess-timer-row">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 78 78">
+            <circle class="ring-bg" cx="39" cy="39" r="34"/>
+            <circle class="ring-fg" id="sess-ring" cx="39" cy="39" r="34" stroke-dasharray="213.63" stroke-dashoffset="0"/>
+          </svg>
+          <span class="ring-time" id="sess-clock">2:00</span>
+        </div>
+        <div class="sess-meta-col">
+          <span class="sess-side" id="sess-side-badge">Right Side</span>
+          <div class="sess-title" id="sess-pose-title">Supine Figure 4</div>
+        </div>
+      </div>
+      <div class="breath-bar" id="breath-bar">
+        <span class="breath-orb" id="breath-dot"></span>
+        <span id="breath-text">Ease gently into the stretch</span>
+      </div>
+      <div class="sess-cue" id="sess-cue"></div>
+      <div class="sess-tip" id="sess-tip"></div>
+    </div>
+
+    <div class="sess-dock" id="sess-dock" hidden>
+      <div class="sess-ctrl">
+        <button class="btn-icon" id="sess-prev" aria-label="Previous stretch" title="Previous">◀</button>
+        <button class="btn-play-volt" id="sess-play" aria-label="Pause"><svg viewBox="0 0 24 24" id="sess-playicon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button class="btn-icon" id="sess-next" aria-label="Next stretch" title="Next">▶</button>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="sess-ctrl">
+        <button class="chip" id="sess-plus30" title="Add 30 seconds">+30s</button>
+        <button class="chip" id="tog-chimes" aria-pressed="true" title="Singing-bowl chimes">Chimes</button>
+        <button class="chip" id="tog-voice" aria-pressed="true" title="Spoken voice cues">Voice</button>
+      </div>
+    </div>
+
+    <div class="upnext-pill" id="upnext-pill" hidden>
+      <span class="upnext-tag">Up Next</span>
+      <span class="upnext-name" id="upnext-name">Left Side</span>
+    </div>
+
+    <!-- Session Complete Modal -->
+    <div class="complete-modal" id="complete-modal" hidden>
+      <div class="complete-card">
+        <div class="complete-glow"></div>
+        <div class="complete-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <h2>Session Complete</h2>
+          <div class="complete-sub">Gentle, consistent movement keeps your joints feeling great. Well done today.</div>
+        </div>
+        <div class="complete-week" id="complete-week"></div>
+        <div class="complete-grid">
+          <div class="complete-stat"><b id="done-min">20</b><span>Minutes</span></div>
+          <div class="complete-stat"><b id="done-poses">6</b><span>Stretches</span></div>
+          <div class="complete-stat"><b id="done-streak">1</b><span>Day Streak</span></div>
+        </div>
+        <div class="complete-actions">
+          <button class="btn-volt" id="btn-new-session">New Daily Flow</button>
+          <button class="btn-ghost" id="btn-done-prog">Programs</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explore Timeline Dock (Desktop/Landscape Explore tab) -->
+  <div class="dock" id="lib-dock" hidden>
+    <button class="btn-lib-play" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" id="playicon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <div class="track">
+      <div class="segs" id="segs"></div>
+      <input type="range" id="scrub" min="0" max="10" step="0.0333" value="0" aria-label="Timeline">
+    </div>
+    <div class="meta">
+      <span id="time">0.0 / 0.0 s</span>
+      <div class="speed" role="group" aria-label="Speed">
+        <button class="chip" id="s-half" aria-pressed="false">½×</button>
+        <button class="chip" id="s-one" aria-pressed="true">1×</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Native Mobile Portrait Bottom Tab Bar -->
+  <nav class="bottom-nav" id="bottom-nav" role="tablist" aria-label="Mobile navigation">
+    <button data-tab="today" aria-pressed="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/></svg>
+      <span>Today</span>
+    </button>
+    <button data-tab="programs" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span>Programs</span>
+    </button>
+    <button data-tab="explore" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+      <span>Explore</span>
+    </button>
+    <button data-tab="progress" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M4 18V9m6 9V5m6 13v-7m4 7H2"/></svg>
+      <span>Progress</span>
+    </button>
+  </nav>
+</div>
+
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
+<script>window.__bootStage = "engine";</script>
+<script type="module">
+window.__bootStage = "model";
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { isGymClothing, styleGymClothing } from "./outfit.js";
+import { getMuscleMask, getMuscleLabels, makeMatTexture } from "./muscles.js";
+import {
+  FOCUS_META, PROGRAMS, generateSession, buildSessionPlan, buildProgramPlan, buildSinglePosePlan,
+  swapSessionItem, mapPoseTimeToClipTime, formatClock, SoundCoach, WakeKeeper,
+  loadPrefs, savePrefs, loadStats, getWeekProgress, recordSessionComplete,
+} from "./session.js";
+
+const ASSET_V = "56";
+const qs = new URLSearchParams(location.search);
+const prefs = loadPrefs();
+let PHASES = [], DUR = 1, EX = [], cur = null, side = "R";
+let activeModelKey = qs.get("model") === "gavin" ? "gavin" : "studio";
+let themeMode = qs.get("theme") || prefs.theme || "dark";
+let showMuscles = qs.get("muscles") === "1";
+
+// App navigation state: "today" | "programs" | "explore" | "progress"
+let activeTab = (qs.get("mode") === "library" || location.hash.length > 1) ? "explore" : (qs.get("tab") || "today");
+let sessState = "idle"; // "idle" | "active" | "done"
+let sessTargetMin = prefs.targetMinutes || 20;
+let sessFocus = "full";
+let sessIntensity = prefs.intensity || "gentle";
+let sessKneeFriendly = !!prefs.kneeFriendly;
+let sessPlan = null;
+let sessPreviewGroupIdx = 0;
+let selectedProgId = PROGRAMS[0].id;
+let exploreFilter = "all";
+let exploreQuery = "";
+
+// Active player state
+let sessStepIdx = 0;
+let sessInTrans = false;
+let sessTransRem = 0;
+let sessLastTickSec = 99;
+let sessStepElapsed = 0;
+let sessPlaying = true;
+let sessHalfwayChimed = false;
+let sessFinal15Spoken = false;
+let sessReleaseSpoken = false;
+let sessActualSec = 0;
+let tvMode = qs.get("tv") === "1";
+let userOrbited = false;
+let camBasePos = null;
+let camBaseTarget = null;
+let idleTimer = null;
+
+const coach = new SoundCoach();
+coach.chimesOn = prefs.chimesOn !== false;
+coach.voiceOn = prefs.voiceOn !== false;
+const wake = new WakeKeeper();
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+
+const FINISH = {
+  dark: {
+    bg: 0x0a0a0d, floor: 0x0c0c10,
+    base: [0.56, 0.54, 0.52], rough: 0.48,
+    shirt: [0.13, 0.16, 0.21], shorts: [0.052, 0.056, 0.066],
+    rimCol: [0.68, 0.78, 0.90], rimStr: 0.56,
+    muscleCol: [0.78, 0.92, 0.14],
+    keyInt: 2.08, rimInt: 1.48, fillInt: 0.60, hemiInt: 0.72,
+  },
+  light: {
+    bg: 0xe7ebe8, floor: 0xdde2df,
+    base: [0.78, 0.74, 0.70], rough: 0.52,
+    shirt: [0.11, 0.24, 0.36], shorts: [0.065, 0.075, 0.090],
+    rimCol: [0.18, 0.16, 0.14], rimStr: 0.20,
+    muscleCol: [0.95, 0.33, 0.16],
+    keyInt: 1.82, rimInt: 1.12, fillInt: 0.56, hemiInt: 0.92,
+  },
+};
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+const DIAG = [];
+const diag = (m) => { DIAG.push(m); const el = $("diag"); if (el) { el.hidden = false; el.textContent = DIAG.slice(-6).join("\n"); } console.warn("[studio]", m); };
+window.addEventListener("error", (e) => diag("error: " + (e.message || e)));
+window.addEventListener("unhandledrejection", (e) => diag("rejection: " + (e.reason && e.reason.message || e.reason)));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.52;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 50);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.target.set(0, 0.45, 0.1); controls.minDistance = 0.7; controls.maxDistance = 7;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+const hemiLight = new THREE.HemisphereLight(0xf6f8ff, 0x52525c, 0.78); scene.add(hemiLight);
+const keyLight = new THREE.DirectionalLight(0xfff4e8, 2.05);
+keyLight.position.set(-2.2, 3.8, 2.5); keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048); keyLight.shadow.bias = -0.0003; keyLight.shadow.normalBias = 0.016;
+Object.assign(keyLight.shadow.camera, { left: -1.7, right: 1.7, top: 1.7, bottom: -1.7, near: 0.5, far: 9.5 });
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0xd8e8ff, 1.45); rimLight.position.set(2.4, 2.5, -2.5); scene.add(rimLight);
+const fillLight = new THREE.DirectionalLight(0xf2f6ff, 0.60); fillLight.position.set(2.6, 1.1, 2.4); scene.add(fillLight);
+
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.92 });
+const floor = new THREE.Mesh(new THREE.CircleGeometry(12, 64), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const MAT_WIDTH = 0.61, MAT_LENGTH = 1.83, MAT_CENTER = 0.15;
+const matTexDark = makeMatTexture(THREE, "#22252b");
+const matTexLight = makeMatTexture(THREE, "#1c6b60");
+const matMat = new THREE.MeshStandardMaterial({ map: matTexDark, roughness: 0.88, metalness: 0.0 });
+const mat = new THREE.Mesh(new THREE.BoxGeometry(MAT_WIDTH, 0.004, MAT_LENGTH), matMat);
+mat.position.set(0, 0.002, MAT_CENTER); mat.receiveShadow = true; scene.add(mat);
+
+let activeRig = null;
+const rigs = {};
+
+function applyTheme(mode) {
+  themeMode = mode === "light" ? "light" : "dark";
+  savePrefs({ theme: themeMode });
+  document.documentElement.dataset.theme = themeMode;
+  $("tog-theme").textContent = themeMode === "dark" ? "Light" : "Dark";
+  $("tog-theme").setAttribute("aria-pressed", String(themeMode === "light"));
+  if ($("pref-theme")) {
+    $("pref-theme").textContent = themeMode === "dark" ? "Dark" : "Light";
+    $("pref-theme").setAttribute("aria-pressed", String(themeMode === "light"));
+  }
+  const F = FINISH[themeMode];
+  scene.background = new THREE.Color(F.bg);
+  scene.fog = new THREE.Fog(F.bg, 5.8, 13.8);
+  floorMat.color.setHex(F.floor);
+  matMat.map = themeMode === "dark" ? matTexDark : matTexLight;
+  matMat.needsUpdate = true;
+  keyLight.intensity = F.keyInt; rimLight.intensity = F.rimInt;
+  fillLight.intensity = F.fillInt; hemiLight.intensity = F.hemiInt;
+  const sr = rigs.studio;
+  if (sr?.studioMats) {
+    sr.studioMats.skin.color.setRGB(...F.base); sr.studioMats.skin.roughness = F.rough;
+    sr.studioMats.shirt.color.setRGB(...F.shirt); sr.studioMats.shorts.color.setRGB(...F.shorts);
+    sr.studioUniforms.uRimCol.value.setRGB(...F.rimCol); sr.studioUniforms.uRimStr.value = F.rimStr;
+    sr.studioUniforms.uMuscleCol.value.setRGB(...F.muscleCol);
+  }
+}
+$("tog-theme").onclick = () => applyTheme(themeMode === "dark" ? "light" : "dark");
+applyTheme(themeMode);
+
+const VOFF = { three: [1.9, 0.8, 2.3], side: [3.2, 0.33, 0.0], front: [0.0, 0.43, 3.2], back: [0.0, 0.55, -3.2], top: [0.01, 3.4, 0.0] };
+const VIEWS = {}; let focus = [0, 0.42, 0.15], vscale = 1;
+function layoutViews() {
+  for (const [k, o] of Object.entries(VOFF)) {
+    const t = k === "top" ? [focus[0], 0, focus[2]] : focus;
+    VIEWS[k] = [[t[0] + o[0] * vscale, t[1] + o[1] * vscale, t[2] + o[2] * vscale], t];
+  }
+}
+layoutViews();
+let tween = null;
+controls.addEventListener("start", () => { userOrbited = true; bumpChrome(); });
+function setView(name, instant) {
+  const [p, tg] = VIEWS[name];
+  for (const k of Object.keys(VIEWS)) $("v-" + k).setAttribute("aria-pressed", String(k === name));
+  const from = { p: camera.position.clone(), t: controls.target.clone() };
+  const to = { p: new THREE.Vector3(...p), t: new THREE.Vector3(...tg) };
+  camBasePos = to.p.clone(); camBaseTarget = to.t.clone(); userOrbited = false;
+  if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { camera.position.copy(to.p); controls.target.copy(to.t); tween = null; return; }
+  tween = { from, to, t0: performance.now(), d: 700 };
+}
+for (const k of Object.keys(VIEWS)) $("v-" + k).onclick = () => setView(k);
+setView("three", true);
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(r.height, 1);
+  const mobileLand = r.height <= 500 && r.width > r.height;
+  const narrow = !mobileLand && (r.width <= 680 || camera.aspect < 0.8);
+  const tallPose = cur?.focus[1] >= 1;
+  const inSession = sessState === "active";
+
+  if (mobileLand) {
+    camera.fov = tallPose ? 36 : 33;
+    const xShift = inSession ? -0.11 : -0.19;
+    const yShift = inSession ? 0.025 : 0;
+    camera.setViewOffset(r.width, r.height, Math.round(r.width * xShift), Math.round(r.height * yShift), r.width, r.height);
+  } else if (narrow && inSession) {
+    camera.fov = tallPose ? 58 : 50;
+    camera.setViewOffset(r.width, r.height, 0, Math.round(r.height * (tallPose ? 0.14 : 0.16)), r.width, r.height);
+  } else if (narrow) {
+    const bigSheet = activeTab === "programs" || activeTab === "progress";
+    camera.fov = tallPose ? (bigSheet ? 74 : 68) : (bigSheet ? 64 : 58);
+    camera.setViewOffset(r.width, r.height, 0, Math.round(r.height * (bigSheet ? 0.34 : 0.27)), r.width, r.height);
+  } else {
+    camera.fov = 32;
+    if (camera.aspect > 1.15) {
+      const xShift = inSession ? (tvMode ? -0.09 : -0.04) : -0.16;
+      const yShift = inSession ? 0.035 : 0;
+      camera.setViewOffset(r.width, r.height, Math.round(r.width * xShift), Math.round(r.height * yShift), r.width, r.height);
+    } else {
+      camera.clearViewOffset();
+    }
+  }
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+// Explore Timeline
+const segs = $("segs");
+function buildSegs() {
+  segs.innerHTML = "";
+  PHASES.forEach(([n, a, b]) => { const el = document.createElement("i"); el.style.flex = String(b - a); el.title = n; el.onclick = () => seek(a + 0.01); segs.appendChild(el); });
+}
+let playing = true, speed = 1, t = 0;
+
+function seek(x) {
+  t = Math.max(0, Math.min(DUR - 0.001, x));
+  if (activeRig?.action) { activeRig.action.time = t; activeRig.mixer.update(0); }
+  ui();
+}
+function ui() {
+  $("scrub").value = t.toFixed(3);
+  $("time").textContent = `${t.toFixed(1)} / ${DUR.toFixed(1)} s`;
+  const i = PHASES.findIndex(([, a, b]) => t >= a && t < b);
+  if (PHASES.length) $("phase").textContent = PHASES[Math.max(i, 0)][0];
+  [...segs.children].forEach((el, k) => { el.className = k === i ? "on" : k < i ? "past" : ""; });
+}
+$("scrub").addEventListener("input", (e) => seek(parseFloat(e.target.value)));
+$("play").onclick = () => {
+  playing = !playing;
+  $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
+  $("playicon").innerHTML = playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 4l13 8-13 8z"/>';
+};
+$("s-half").onclick = () => { speed = 0.5; $("s-half").setAttribute("aria-pressed", "true"); $("s-one").setAttribute("aria-pressed", "false"); };
+$("s-one").onclick = () => { speed = 1; $("s-one").setAttribute("aria-pressed", "true"); $("s-half").setAttribute("aria-pressed", "false"); };
+
+// Dual-Quaternion Skinning + Studio Alabaster/Obsidian Shader
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _t = new THREE.Vector3(), _s = new THREE.Vector3();
+const _hm = new THREE.Matrix4(), _ht1 = new THREE.Vector3(), _ht2 = new THREE.Vector3(), _hq1 = new THREE.Quaternion(), _hq2 = new THREE.Quaternion(), _hs1 = new THREE.Vector3(), _hs2 = new THREE.Vector3();
+const HELPERS = [["clavicle_scap", "upperarm", 0.55], ["clavicle_out", "upperarm", 0.5], ["spine_04_latissimus", "upperarm", 0.4], ["clavicle_pec", "upperarm", 0.3]];
+
+function setupStudioRig(meshes) {
+  const dqSkel = meshes[0].skeleton;
+  const n = dqSkel.bones.length;
+  const dqData = new Float32Array(n * 8);
+  const dqTex = new THREE.DataTexture(dqData, n * 2, 1, THREE.RGBAFormat, THREE.FloatType);
+  dqTex.needsUpdate = true;
+
+  const F = FINISH[themeMode];
+  const studioUniforms = {
+    dqTex: { value: dqTex },
+    uMuscle0: { value: new THREE.Vector4() }, uMuscle1: { value: new THREE.Vector4() },
+    uMuscleOn: { value: showMuscles ? 1.0 : 0.0 }, uPulse: { value: 1.0 },
+    uMuscleCol: { value: new THREE.Color(...F.muscleCol) },
+    uRimCol: { value: new THREE.Color(...F.rimCol) }, uRimStr: { value: F.rimStr },
+  };
+
+  function makePartMat(partKind, rgb, rough, isCloth) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(...rgb), roughness: rough, metalness: 0.0,
+      side: isCloth ? THREE.DoubleSide : THREE.FrontSide,
+    });
+    mat.customProgramCacheKey = () => "studio-real-" + partKind;
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, studioUniforms);
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <skinning_pars_vertex>", `#include <skinning_pars_vertex>
+uniform highp sampler2D dqTex; attribute vec4 aMuscle0; attribute vec4 aMuscle1;
+uniform vec4 uMuscle0; uniform vec4 uMuscle1; varying float vMuscleHit;
+vec4 dqR(int i) { return texelFetch(dqTex, ivec2(i * 2, 0), 0); }
+vec4 dqD(int i) { return texelFetch(dqTex, ivec2(i * 2 + 1, 0), 0); }
+vec3 qrot(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }`)
+        .replace("#include <skinbase_vertex>", `#include <skinbase_vertex>
+vMuscleHit = clamp(dot(aMuscle0, uMuscle0) + dot(aMuscle1, uMuscle1), 0.0, 1.0);
+ivec4 dqi = ivec4(skinIndex + 0.5); int km = 0; for (int k = 1; k < 4; k++) { if (skinWeight[k] > skinWeight[km]) km = k; } vec4 r0 = dqR(dqi[km]); vec4 dqr = vec4(0.0), dqd = vec4(0.0);
+for (int k = 0; k < 4; k++) { float w = skinWeight[k]; vec4 qr = dqR(dqi[k]); if (dot(qr, r0) < 0.0) w = -w; dqr += w * qr; dqd += w * dqD(dqi[k]); }
+float dqn = length(dqr); dqr /= dqn; dqd /= dqn;`)
+        .replace("#include <skinnormal_vertex>", `objectNormal = qrot(dqr, objectNormal);`)
+        .replace("#include <skinning_vertex>", `transformed = qrot(dqr, transformed) + 2.0 * (dqr.w * dqd.xyz - dqd.w * dqr.xyz + cross(dqr.xyz, dqd.xyz));`);
+
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", `#include <common>
+varying float vMuscleHit; uniform float uMuscleOn; uniform float uPulse;
+uniform vec3 uMuscleCol; uniform vec3 uRimCol; uniform float uRimStr;`)
+        .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>
+  ${isCloth ? "normal = gl_FrontFacing ? normal : -normal;" : ""}`)
+        .replace("#include <color_fragment>", `#include <color_fragment>
+  ${isCloth ? "if (!gl_FrontFacing) diffuseColor.rgb *= 0.42;" : ""}`)
+        .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+  float mGlow = smoothstep(0.28, 0.88, vMuscleHit) * uMuscleOn;
+  diffuseColor.rgb = mix(diffuseColor.rgb, uMuscleCol, mGlow * ${isCloth ? "0.28" : "0.52"});
+  totalEmissiveRadiance += uMuscleCol * mGlow * (${isCloth ? "0.10" : "0.18"} * uPulse);
+  float fres = pow(1.0 - max(dot(normalize(vViewPosition), normal), 0.0), 2.8);
+  totalEmissiveRadiance += uRimCol * fres * (uRimStr * ${isCloth ? "0.32" : "1.0"});`);
+    };
+    return mat;
+  }
+
+  const studioMats = {
+    skin: makePartMat("skin", F.base, F.rough, false),
+    shirt: makePartMat("shirt", F.shirt, 0.90, true),
+    shorts: makePartMat("shorts", F.shorts, 0.92, true),
+  };
+  for (const m of meshes) {
+    const mn = (m.material?.name || "").toLowerCase();
+    if (mn.includes("shirt")) m.material = studioMats.shirt;
+    else if (mn.includes("shorts")) m.material = studioMats.shorts;
+    else m.material = studioMats.skin;
+  }
+  const dqPar = dqSkel.bones.map((b) => dqSkel.bones.indexOf(b.parent));
+  return { dqSkel, dqTex, dqData, dqPar, helpers: [], studioMats, studioUniforms };
+}
+
+function setupGavinRig(meshes) {
+  const dqSkel = meshes[0].skeleton;
+  const n = dqSkel.bones.length;
+  const dqData = new Float32Array(n * 8);
+  const dqTex = new THREE.DataTexture(dqData, n * 2, 1, THREE.RGBAFormat, THREE.FloatType);
+  dqTex.needsUpdate = true;
+  const sleeveArms = ["upperarm_r", "upperarm_l"].map((name) => dqSkel.bones.findIndex((b) => b.name === name));
+  for (const o of meshes) {
+    const mat = o.material;
+    const isShirt = mat.name === "gym_shirt" && sleeveArms.every((i) => i >= 0);
+    mat.customProgramCacheKey = () => isShirt ? "gv-shirt" : "gv-dq";
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.dqTex = { value: dqTex };
+      if (isGymClothing(mat)) sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n  normal = gl_FrontFacing ? normal : -normal;");
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <skinning_pars_vertex>", `#include <skinning_pars_vertex>
+uniform highp sampler2D dqTex; vec4 dqR(int i) { return texelFetch(dqTex, ivec2(i * 2, 0), 0); }
+vec4 dqD(int i) { return texelFetch(dqTex, ivec2(i * 2 + 1, 0), 0); }
+vec3 qrot(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }`)
+        .replace("#include <skinbase_vertex>", `#include <skinbase_vertex>
+ivec4 dqi = ivec4(skinIndex + 0.5); int km = 0; for (int k = 1; k < 4; k++) { if (skinWeight[k] > skinWeight[km]) km = k; } vec4 r0 = dqR(dqi[km]); vec4 dqr = vec4(0.0), dqd = vec4(0.0);
+for (int k = 0; k < 4; k++) { float w = skinWeight[k]; vec4 qr = dqR(dqi[k]); if (dot(qr, r0) < 0.0) w = -w; dqr += w * qr; dqd += w * dqD(dqi[k]); }
+float dqn = length(dqr); dqr /= dqn; dqd /= dqn;
+${isShirt ? `bool leftSleeve = position.x > 0.0; vec3 armAxis = vec3(leftSleeve ? 0.576 : -0.576, -0.817, 0.023);
+float armLift = qrot(dqR(leftSleeve ? ${sleeveArms[1]} : ${sleeveArms[0]}), armAxis).y;
+float alongSleeve = dot(armAxis, position - vec3(leftSleeve ? 0.190 : -0.190, 1.436, -0.026));
+float sleeveBlend = mix(0.48, 0.88, smoothstep(0.007, 0.134, alongSleeve)) * smoothstep(0.102, 0.225, abs(position.x)) * smoothstep(1.13, 1.29, position.y) * smoothstep(0.18, 0.86, armLift);
+mat4 sleeveMatrix = skinWeight.x * getBoneMatrix(skinIndex.x) + skinWeight.y * getBoneMatrix(skinIndex.y) + skinWeight.z * getBoneMatrix(skinIndex.z) + skinWeight.w * getBoneMatrix(skinIndex.w);
+sleeveMatrix = bindMatrixInverse * sleeveMatrix * bindMatrix;` : ""}`)
+        .replace("#include <skinnormal_vertex>", `objectNormal = ${isShirt ? "mix(qrot(dqr, objectNormal), mat3(sleeveMatrix) * objectNormal, sleeveBlend)" : "qrot(dqr, objectNormal)"};`)
+        .replace("#include <skinning_vertex>", `${isShirt ? "vec3 foldedSleeve = (sleeveMatrix * vec4(transformed, 1.0)).xyz;" : ""}
+transformed = qrot(dqr, transformed) + 2.0 * (dqr.w * dqd.xyz - dqd.w * dqr.xyz + cross(dqr.xyz, dqd.xyz));
+${isShirt ? "transformed = mix(transformed, foldedSleeve, sleeveBlend);" : ""}`);
+    };
+    mat.needsUpdate = true;
+  }
+  const helpers = [];
+  const idx = {}; dqSkel.bones.forEach((b, i) => { idx[b.name] = i; });
+  for (const sd of ["l", "r"]) for (const [h, src, a] of HELPERS) {
+    const hi = idx[h + "_" + sd], si = idx[src + "_" + sd]; if (hi == null || si == null) continue;
+    const off = dqSkel.boneInverses[si].clone().multiply(dqSkel.boneInverses[hi].clone().invert());
+    helpers.push({ h: dqSkel.bones[hi], s: dqSkel.bones[si], off, a });
+  }
+  const dqPar = dqSkel.bones.map((b) => dqSkel.bones.indexOf(b.parent));
+  return { dqSkel, dqTex, dqData, dqPar, helpers };
+}
+
+function updateRigDQ(rig) {
+  if (!rig) return;
+  for (const H of rig.helpers) {
+    _hm.multiplyMatrices(H.s.matrixWorld, H.off); _hm.decompose(_ht1, _hq1, _hs1);
+    H.h.matrixWorld.decompose(_ht2, _hq2, _hs2); _hq2.slerp(_hq1, H.a); _ht2.lerp(_ht1, H.a);
+    H.h.matrixWorld.compose(_ht2, _hq2, _hs2);
+  }
+  const { dqSkel, dqData, dqPar, dqTex } = rig;
+  dqSkel.update();
+  const bm = dqSkel.boneMatrices;
+  for (let i = 0; i < dqSkel.bones.length; i++) {
+    _m.fromArray(bm, i * 16); _m.decompose(_t, _q, _s);
+    const pi = dqPar[i];
+    if (pi >= 0 && pi < i) {
+      const po = pi * 8;
+      if (_q.x * dqData[po] + _q.y * dqData[po + 1] + _q.z * dqData[po + 2] + _q.w * dqData[po + 3] < 0) {
+        _q.x = -_q.x; _q.y = -_q.y; _q.z = -_q.z; _q.w = -_q.w;
+      }
+    }
+    const o = i * 8, x = _q.x, y = _q.y, z = _q.z, w = _q.w;
+    dqData[o] = x; dqData[o + 1] = y; dqData[o + 2] = z; dqData[o + 3] = w;
+    dqData[o + 4] = 0.5 * (_t.x * w + _t.y * z - _t.z * y);
+    dqData[o + 5] = 0.5 * (-_t.x * z + _t.y * w + _t.z * x);
+    dqData[o + 6] = 0.5 * (_t.x * y - _t.y * x + _t.z * w);
+    dqData[o + 7] = -0.5 * (_t.x * x + _t.y * y + _t.z * z);
+  }
+  dqTex.needsUpdate = true;
+}
+
+async function getRetry(url, tries = 4) {
+  let err;
+  for (let i = 0; i < tries; i++) {
+    try { const r = await fetch(url, i ? { cache: "reload" } : undefined); if (r.ok) return r; err = new Error(url.split("?")[0] + " " + r.status); }
+    catch (e) { err = e; }
+    await new Promise((ok) => setTimeout(ok, 600 * (i + 1)));
+  }
+  throw err;
+}
+
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
+const rawClipCache = {}, clipCache = {};
+async function loadRawClip(file) {
+  if (rawClipCache[file]) return rawClipCache[file];
+  const res = await getRetry(file + "?v=" + ASSET_V);
+  return (rawClipCache[file] = await res.json());
+}
+async function loadClip(file) {
+  if (clipCache[file]) return clipCache[file];
+  const d = await loadRawClip(file);
+  const q = new Int16Array(b64(d.q)), p = new Float32Array(b64(d.p)), T = d.frames, B = d.bones.length;
+  const times = Float32Array.from({ length: T }, (_, i) => i / d.fps), tracks = [];
+  d.bones.forEach((name, b) => {
+    const v = new Float32Array(T * 4);
+    for (let f = 0; f < T; f++) { const o = (f * B + b) * 4; for (let k = 0; k < 4; k++) v[f * 4 + k] = q[o + k] / 32767; }
+    tracks.push(new THREE.QuaternionKeyframeTrack(name + ".quaternion", times, v));
+  });
+  tracks.push(new THREE.VectorKeyframeTrack("pelvis.position", times, p));
+  return (clipCache[file] = new THREE.AnimationClip(file, (T - 1) / d.fps, tracks));
+}
+
+function styleEye(material) {
+  const source = material.map; if (!source?.image) return;
+  const size = 512, center = size / 2;
+  const canvas = document.createElement("canvas"); canvas.width = canvas.height = size;
+  const iris = canvas.getContext("2d"); const margin = 0.21 * size;
+  iris.drawImage(source.image, margin, margin, size - 2 * margin, size - 2 * margin);
+  const edge = iris.createRadialGradient(center, center, size * 0.188, center, center, size * 0.211);
+  edge.addColorStop(0, "#000"); edge.addColorStop(1, "transparent");
+  iris.globalCompositeOperation = "destination-in"; iris.fillStyle = edge; iris.fillRect(0, 0, size, size);
+  iris.globalCompositeOperation = "destination-over";
+  const white = iris.createRadialGradient(center, center, size * 0.16, center, center, size * 0.63);
+  white.addColorStop(0, "#e5ded2"); white.addColorStop(0.65, "#ded1c8"); white.addColorStop(1, "#b89490");
+  iris.fillStyle = white; iris.fillRect(0, 0, size, size);
+  const map = new THREE.CanvasTexture(canvas); map.colorSpace = source.colorSpace; map.flipY = source.flipY;
+  material.map = map; material.roughness = 0.31; material.envMapIntensity = 0.48;
+}
+
+async function loadRig(key) {
+  if (rigs[key]) return rigs[key];
+  let glb;
+  if (key === "studio") {
+    const res = await getRetry("studio.glb?v=" + ASSET_V);
+    const total = Number(res.headers.get("content-length")) || 0;
+    const reader = res.body.getReader(); const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      chunks.push(value); got += value.length;
+      if ($("pct")) $("pct").textContent = total ? Math.round(95 * got / total) + "%" : (got / 1e6).toFixed(1) + " MB";
+    }
+    glb = await new Blob(chunks).arrayBuffer();
+  } else {
+    const res = await getRetry("gavin.json?v=" + ASSET_V);
+    const gltf = await res.json();
+    const raw = gltf.buffers[0].uri.slice(gltf.buffers[0].uri.indexOf(",") + 1);
+    delete gltf.buffers[0].uri;
+    const bin = Uint8Array.from(atob(raw), (c) => c.charCodeAt(0));
+    const enc = new TextEncoder().encode(JSON.stringify(gltf));
+    const jlen = Math.ceil(enc.length / 4) * 4, blen = Math.ceil(bin.length / 4) * 4;
+    glb = new ArrayBuffer(12 + 8 + jlen + 8 + blen);
+    const dv = new DataView(glb), u8 = new Uint8Array(glb);
+    dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.byteLength, true);
+    dv.setUint32(12, jlen, true); dv.setUint32(16, 0x4e4f534a, true); u8.set(enc, 20); u8.fill(0x20, 20 + enc.length, 20 + jlen);
+    const bo = 20 + jlen; dv.setUint32(bo, blen, true); dv.setUint32(bo + 4, 0x004e4942, true); u8.set(bin, bo + 8);
+  }
+  const g = await new Promise((ok, bad) => new GLTFLoader().parse(glb, "", ok, bad));
+  const root = g.scene; root.visible = false;
+  const meshes = [];
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh) return;
+    o.castShadow = o.receiveShadow = true; o.frustumCulled = false; meshes.push(o);
+    if (key === "gavin") {
+      if (o.material.name === "eye_blue") styleEye(o.material);
+      if (isGymClothing(o.material)) styleGymClothing(o.material, THREE);
+    }
+  });
+  scene.add(root);
+  const dq = key === "studio" ? setupStudioRig(meshes) : setupGavinRig(meshes);
+  const rig = { key, root, mixer: new THREE.AnimationMixer(root), action: null, ...dq };
+  rigs[key] = rig;
+  return rig;
+}
+
+function updateMuscleDisplay() {
+  if (!cur) return;
+  const [m0, m1] = getMuscleMask(cur.id);
+  if (rigs.studio?.studioUniforms) {
+    rigs.studio.studioUniforms.uMuscle0.value.set(...m0);
+    rigs.studio.studioUniforms.uMuscle1.value.set(...m1);
+    rigs.studio.studioUniforms.uMuscleOn.value = showMuscles ? 1.0 : 0.0;
+  }
+  const bar = $("muscles-bar");
+  bar.innerHTML = "";
+  for (const label of getMuscleLabels(cur.id)) {
+    const span = document.createElement("span");
+    span.className = "mtag";
+    span.textContent = label;
+    bar.appendChild(span);
+  }
+}
+
+async function switchModel(key) {
+  activeModelKey = key;
+  $("m-gavin").setAttribute("aria-pressed", String(key === "gavin"));
+  $("tog-muscles").hidden = (key !== "studio");
+  const rig = await loadRig(key);
+  for (const r of Object.values(rigs)) { if (r.root) r.root.visible = (r === rig); }
+  activeRig = rig;
+  if (cur) {
+    const file = cur.files[side || "_"] || Object.values(cur.files)[0];
+    const clip = await loadClip(file);
+    rig.mixer.stopAllAction(); rig.action = rig.mixer.clipAction(clip); rig.action.play();
+    seek(t); updateMuscleDisplay();
+  }
+}
+$("m-gavin").onclick = () => switchModel(activeModelKey === "gavin" ? "studio" : "gavin").catch((e) => diag(e.message));
+$("tog-muscles").onclick = () => {
+  showMuscles = !showMuscles;
+  $("tog-muscles").setAttribute("aria-pressed", String(showMuscles));
+  updateMuscleDisplay();
+};
+
+let selTok = 0;
+async function selectExercise(id, sd, keepTime) {
+  const next = EX.find((e) => e.id === id) || EX[0];
+  const nextSide = next.sided ? (sd || side || "R") : "";
+  const myTok = ++selTok;
+  const file = next.files[nextSide || "_"] || Object.values(next.files)[0];
+  let clip = null;
+  try { clip = await loadClip(file); } catch (error) { if (myTok !== selTok) return; throw error; }
+  if (myTok !== selTok || !activeRig) return;
+
+  cur = next; side = nextSide;
+  $("sides").hidden = !cur.sided;
+  $("sd-R").setAttribute("aria-pressed", String(side === "R"));
+  $("sd-L").setAttribute("aria-pressed", String(side === "L"));
+  $("preview-name").textContent = cur.title;
+  $("today-tip-text").textContent = cur.modTip || "Move slowly and use a cushion or folded blanket for comfort.";
+  $("explore-tip-text").textContent = cur.modTip || "Move slowly and stay within a comfortable range.";
+
+  const flip = (x) => side === "L" ? x.replace(/\bright\b/g, "\0").replace(/\bleft\b/g, "right").replace(/\0/g, "left")
+      .replace(/\bRight\b/g, "\0").replace(/\bLeft\b/g, "Right").replace(/\0/g, "Left") : x;
+  PHASES = cur.phases.map((p) => [flip(p.label), p.start, p.end]); DUR = cur.duration;
+  $("cues").innerHTML = "";
+  for (const c of cur.cues) { const li = document.createElement("li"); li.textContent = flip(c); $("cues").appendChild(li); }
+  $("scrub").max = String(DUR); buildSegs();
+  focus = cur.focus; vscale = cur.scale; layoutViews();
+  mat.scale.x = (cur.matWidth ?? MAT_WIDTH) / MAT_WIDTH;
+  mat.scale.z = (cur.matLength ?? MAT_LENGTH) / MAT_LENGTH;
+  mat.position.z = cur.matCenter ?? MAT_CENTER;
+  resize();
+  if (!keepTime) setView(cur.view || "three");
+
+  let startT = keepTime ? Math.min(t, DUR - 0.01) : 0;
+  if (!keepTime && sessState !== "active" && activeTab !== "explore") {
+    const hold = (cur.phases || []).reduce((best, p) => (p.end - p.start) > (best.end - best.start) ? p : best, { start: DUR * 0.35, end: DUR * 0.7 });
+    startT = hold.start + (hold.end - hold.start) * 0.35;
+  }
+  activeRig.mixer.stopAllAction();
+  activeRig.action = activeRig.mixer.clipAction(clip);
+  activeRig.action.play();
+  seek(startT);
+  updateMuscleDisplay();
+  renderExploreList();
+}
+function requestExercise(id, sd, keepTime) {
+  selectExercise(id, sd, keepTime).catch((error) => diag("Couldn’t load " + id + ": " + error.message));
+}
+$("sd-R").onclick = () => requestExercise(cur.id, "R", true);
+$("sd-L").onclick = () => requestExercise(cur.id, "L", true);
+
+// ---------------- App Navigation & Multi-Tab Renderers ----------------
+function greetingText() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good Morning";
+  if (h < 18) return "Good Afternoon";
+  return "Good Evening";
+}
+
+function levelBadgeHTML(ex) {
+  const lv = ex.level || "moderate";
+  if (lv === "gentle") return `<span class="tag-safe">Gentle</span>`;
+  if (lv === "moderate") return `<span class="tag-mod">Moderate</span>`;
+  return `<span class="tag-deep">Full</span>`;
+}
+
+function renderWeekNodes(container, days, withLabels) {
+  if (!container) return;
+  container.innerHTML = "";
+  for (const d of days) {
+    if (withLabels) {
+      const box = document.createElement("div");
+      box.className = "cw-day" + (d.done ? " done" : "");
+      box.innerHTML = `<i></i><span>${d.label}</span>`;
+      container.appendChild(box);
+    } else {
+      const i = document.createElement("i");
+      if (d.done) i.classList.add("done");
+      if (d.isToday) i.classList.add("today");
+      container.appendChild(i);
+    }
+  }
+}
+
+function renderWeekTracker() {
+  const st = loadStats();
+  const { days, completed } = getWeekProgress(st);
+  renderWeekNodes($("week-dots"), days, false);
+  $("week-label").innerHTML = `<b>${completed}</b> of 7`;
+  renderWeekNodes($("complete-week"), days, true);
+  renderWeekNodes($("prof-week"), days, true);
+}
+
+function syncModeUI() {
+  const isActive = sessState === "active";
+  const isDone = sessState === "done";
+  const inBrowse = !isActive && !isDone;
+
+  $("panel-today").hidden = !(inBrowse && activeTab === "today");
+  $("panel-programs").hidden = !(inBrowse && activeTab === "programs");
+  $("panel-explore").hidden = !(inBrowse && activeTab === "explore");
+  $("panel-progress").hidden = !(inBrowse && activeTab === "progress");
+  $("lib-dock").hidden = !(inBrowse && activeTab === "explore");
+  $("preview-pill").hidden = !inBrowse;
+
+  $("sess-segs").hidden = !isActive;
+  $("sess-topbar").hidden = !isActive;
+  $("sess-hud").hidden = !isActive;
+  $("sess-dock").hidden = !isActive;
+  $("trans-banner").hidden = !(isActive && sessInTrans);
+  $("upnext-pill").hidden = true;
+  $("complete-modal").hidden = !isDone;
+
+  for (const nav of [$("top-nav"), $("bottom-nav")]) {
+    for (const btn of nav.querySelectorAll("button[data-tab]")) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.tab === activeTab));
+    }
+  }
+  document.body.classList.toggle("in-session", isActive);
+  document.body.classList.toggle("tv-mode", tvMode);
+  $("btn-tv").setAttribute("aria-pressed", String(tvMode));
+  if (!isActive) {
+    document.body.classList.remove("chrome-idle");
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+  } else {
+    bumpChrome();
+  }
+  renderWeekTracker();
+  if (activeTab === "progress") renderProgressTab();
+  if (activeTab === "programs") renderProgramsTab();
+  if (activeTab === "explore") renderExploreList();
+  resize();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  sessState = "idle";
+  wake.release();
+  coach.stopSpeech();
+  if (tab === "today" && sessPlan?.items?.[sessPreviewGroupIdx]) {
+    const it = sessPlan.items[sessPreviewGroupIdx];
+    requestExercise(it.ex.id, it.ex.sided ? "R" : "");
+  } else if (tab === "programs") {
+    const p = PROGRAMS.find((x) => x.id === selectedProgId) || PROGRAMS[0];
+    if (p?.poses?.[0]) requestExercise(p.poses[0][0], "R");
+  }
+  syncModeUI();
+}
+for (const nav of [$("top-nav"), $("bottom-nav")]) {
+  nav.onclick = (e) => {
+    const b = e.target.closest("button[data-tab]");
+    if (b) switchTab(b.dataset.tab);
+  };
+}
+$("week-pill").onclick = () => switchTab("progress");
+
+function regenerateTodayFlow() {
+  sessPlan = generateSession(EX, {
+    targetMinutes: sessTargetMin,
+    focus: sessFocus,
+    intensity: sessIntensity,
+    kneeFriendly: sessKneeFriendly,
+  });
+  sessPreviewGroupIdx = 0;
+  renderTodayBuilder();
+  const f = sessPlan.items[0];
+  if (f) requestExercise(f.ex.id, f.ex.sided ? "R" : "");
+}
+
+function renderTodayBuilder() {
+  renderWeekTracker();
+  $("today-greet").textContent = greetingText();
+  for (const b of $("level-pills").children) b.setAttribute("aria-pressed", String(b.dataset.level === sessIntensity));
+  $("btn-knee-safe").setAttribute("aria-pressed", String(sessKneeFriendly));
+  for (const b of $("dur-pills").children) b.setAttribute("aria-pressed", String(Number(b.dataset.min) === sessTargetMin));
+  for (const b of $("focus-pills").children) b.setAttribute("aria-pressed", String(b.dataset.focus === sessFocus));
+
+  if (!sessPlan) return;
+  $("flow-title").textContent = sessPlan.title || (FOCUS_META[sessFocus]?.title || "Daily Mobility Flow");
+  const mins = Math.round(sessPlan.totalSec / 60);
+  $("flow-summary").textContent = `${formatClock(sessPlan.totalSec)} · ${sessPlan.items.length} poses`;
+  $("btn-start-label").textContent = `Start ${mins}-min Session`;
+
+  const list = $("flow-list");
+  list.innerHTML = "";
+  sessPlan.items.forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.className = "flow-row" + (idx === sessPreviewGroupIdx ? " previewing" : "");
+    const sideTxt = item.ex.sided ? `R + L · ${formatClock(item.perSideSec)} each` : `${item.ex.family}`;
+    const totalDisp = item.ex.sided ? formatClock(item.perSideSec * 2) : formatClock(item.perSideSec);
+    const kneeTag = item.ex.kneeFriendly ? `<span class="tag-safe" style="padding:1px 5px;font-size:8.5px">Knee-Safe</span>` : "";
+    row.innerHTML = `<span class="flow-idx">${idx === sessPreviewGroupIdx ? "▶" : idx + 1}</span>
+      <div><div class="flow-name">${item.ex.title}</div><div class="flow-sub"><span>${sideTxt}</span>${kneeTag}</div></div>
+      <button class="flow-dur" title="Tap to adjust hold length">${totalDisp}</button>
+      <button class="flow-swap" title="Swap this stretch" aria-label="Swap">↻</button>`;
+    row.onclick = (e) => {
+      if (e.target.closest(".flow-swap") || e.target.closest(".flow-dur")) return;
+      sessPreviewGroupIdx = idx;
+      renderTodayBuilder();
+      requestExercise(item.ex.id, item.ex.sided ? "R" : "");
+    };
+    row.querySelector(".flow-dur").onclick = (e) => {
+      e.stopPropagation();
+      const cycle = item.ex.sided ? [90, 120, 150] : [120, 150, 180];
+      const nextD = cycle[(cycle.indexOf(item.perSideSec) + 1) % cycle.length];
+      const nextItems = sessPlan.items.slice();
+      nextItems[idx] = { ...item, perSideSec: nextD };
+      sessPlan = buildSessionPlan(nextItems, sessPlan.targetMinutes, sessPlan.focus, {
+        intensity: sessPlan.intensity, kneeFriendly: sessPlan.kneeFriendly, title: sessPlan.title, programId: sessPlan.programId,
+      });
+      renderTodayBuilder();
+    };
+    row.querySelector(".flow-swap").onclick = (e) => {
+      e.stopPropagation();
+      sessPlan = swapSessionItem(sessPlan, idx, EX);
+      sessPreviewGroupIdx = idx;
+      renderTodayBuilder();
+      const swapped = sessPlan.items[idx];
+      requestExercise(swapped.ex.id, swapped.ex.sided ? "R" : "");
+    };
+    list.appendChild(row);
+  });
+}
+
+function renderProgramsTab() {
+  const box = $("programs-list");
+  if (!box || !EX.length) return;
+  const st = loadStats();
+  const doneProgs = new Set(st.completedPrograms || []);
+  box.innerHTML = "";
+  for (const p of PROGRAMS) {
+    const plan = buildProgramPlan(p.id, EX);
+    const mins = Math.round(plan.totalSec / 60);
+    const card = document.createElement("div");
+    card.className = "prog-card" + (p.id === selectedProgId ? " selected" : "");
+    card.innerHTML = `
+      <div class="prog-top">
+        <div class="prog-title">${p.title}</div>
+        ${doneProgs.has(p.id) ? '<span class="tag-safe">✓ Done</span>' : (p.kneeFriendly ? '<span class="tag-safe">Knee-Safe</span>' : '<span class="tag-mod">Cushioned</span>')}
+      </div>
+      <div class="prog-desc">${p.desc}</div>
+      <div class="prog-foot">
+        <span class="prog-meta">${mins} min · ${plan.items.length} poses</span>
+        <div class="prog-btns">
+          <button class="btn-mini-ghost">Customize</button>
+          <button class="btn-mini-volt">▶ Start</button>
+        </div>
+      </div>`;
+    card.onclick = (e) => {
+      if (e.target.closest("button")) return;
+      selectedProgId = p.id;
+      renderProgramsTab();
+      if (plan.items[0]) requestExercise(plan.items[0].ex.id, plan.items[0].ex.sided ? "R" : "");
+    };
+    card.querySelector(".btn-mini-ghost").onclick = (e) => {
+      e.stopPropagation();
+      sessPlan = plan;
+      sessPreviewGroupIdx = 0;
+      activeTab = "today";
+      renderTodayBuilder();
+      syncModeUI();
+      if (plan.items[0]) requestExercise(plan.items[0].ex.id, plan.items[0].ex.sided ? "R" : "");
+    };
+    card.querySelector(".btn-mini-volt").onclick = (e) => {
+      e.stopPropagation();
+      launchPlanSession(plan, false);
+    };
+    box.appendChild(card);
+  }
+}
+
+function renderExploreList() {
+  const box = $("explore-list");
+  if (!box || !EX.length) return;
+  const q = exploreQuery.trim().toLowerCase();
+  const list = EX.filter((e) => {
+    if (exploreFilter === "gentle" && e.level !== "gentle") return false;
+    else if (exploreFilter === "knee" && !e.kneeFriendly) return false;
+    else if (exploreFilter !== "all" && exploreFilter !== "gentle" && exploreFilter !== "knee" && e.family !== exploreFilter) return false;
+    if (q && !e.title.toLowerCase().includes(q) && !e.family.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  box.innerHTML = "";
+  for (const ex of list) {
+    const row = document.createElement("div");
+    row.className = "ex-card" + (cur && cur.id === ex.id ? " active" : "");
+    row.innerHTML = `
+      <div>
+        <div class="ex-card-title">${ex.title}</div>
+        <div class="ex-card-sub">
+          <span>${ex.family}</span>
+          ${ex.kneeFriendly ? '<span style="color:var(--safe)">· Knee-Safe</span>' : ''}
+        </div>
+      </div>
+      ${levelBadgeHTML(ex)}`;
+    row.onclick = () => requestExercise(ex.id, ex.sided ? "R" : "");
+    box.appendChild(row);
+  }
+}
+
+function renderProgressTab() {
+  const st = loadStats();
+  $("prof-streak").textContent = String(st.streak || 0);
+  $("prof-mins").textContent = String(st.totalMin || 0);
+  $("prof-sessions").textContent = String(st.sessions || 0);
+  $("prof-level-badge").textContent = sessIntensity === "gentle" ? "Gentle Mode" : (sessIntensity === "balanced" ? "Balanced Mode" : "Full Range");
+
+  $("pref-knee").textContent = sessKneeFriendly ? "On" : "Off";
+  $("pref-knee").setAttribute("aria-pressed", String(sessKneeFriendly));
+  $("pref-voice").textContent = coach.voiceOn ? "On" : "Off";
+  $("pref-voice").setAttribute("aria-pressed", String(coach.voiceOn));
+  $("pref-chimes").textContent = coach.chimesOn ? "On" : "Off";
+  $("pref-chimes").setAttribute("aria-pressed", String(coach.chimesOn));
+  $("pref-theme").textContent = themeMode === "dark" ? "Dark" : "Light";
+  $("pref-theme").setAttribute("aria-pressed", String(themeMode === "light"));
+
+  const hBox = $("prof-history");
+  hBox.innerHTML = "";
+  const hist = st.history || [];
+  if (!hist.length) {
+    hBox.innerHTML = `<div style="font-size:12px;color:var(--muted)">Complete your first session to see your history here.</div>`;
+  } else {
+    for (const h of hist.slice(0, 6)) {
+      const row = document.createElement("div");
+      row.className = "hist-row";
+      row.innerHTML = `<div><b>${h.title}</b></div><span>${h.minutes}m · ${h.poses} poses · ${h.date}</span>`;
+      hBox.appendChild(row);
+    }
+  }
+}
+
+// ---------------- Active Session Engine & TV Casting ----------------
+function bumpChrome() {
+  document.body.classList.remove("chrome-idle");
+  if (idleTimer) clearTimeout(idleTimer);
+  if (sessState === "active") {
+    idleTimer = setTimeout(() => {
+      if (sessState === "active" && sessPlaying && !sessInTrans) {
+        document.body.classList.add("chrome-idle");
+      }
+    }, 4800);
+  }
+}
+
+function toggleTVMode(force, tryFullscreen = false) {
+  tvMode = typeof force === "boolean" ? force : !tvMode;
+  document.body.classList.toggle("tv-mode", tvMode);
+  $("btn-tv").setAttribute("aria-pressed", String(tvMode));
+  if (tryFullscreen) {
+    try {
+      if (tvMode && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!tvMode && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch {}
+  }
+  bumpChrome(); resize();
+}
+$("btn-tv").onclick = () => toggleTVMode(undefined, true);
+window.addEventListener("pointerdown", () => { if (sessState === "active") bumpChrome(); }, { passive: true });
+window.addEventListener("pointermove", (e) => { if (sessState === "active" && e.pointerType === "mouse") bumpChrome(); }, { passive: true });
+
+function buildSessionSegs() {
+  const box = $("sess-segs");
+  box.innerHTML = "";
+  sessPlan.steps.forEach((st, i) => {
+    const el = document.createElement("i");
+    el.style.flex = String(st.duration);
+    el.title = st.ex.title + (st.side ? ` (${st.side})` : "");
+    el.innerHTML = "<b></b>";
+    el.onclick = () => startSessionStep(i, false);
+    box.appendChild(el);
+  });
+}
+
+function launchPlanSession(plan, forceTV = false) {
+  if (!plan?.steps?.length) return;
+  sessPlan = plan;
+  coach.unlock();
+  wake.acquire();
+  if (forceTV || (window.innerWidth > window.innerHeight && window.innerHeight <= 500)) tvMode = true;
+  sessState = "active"; sessPlaying = true; sessActualSec = 0; setSessPlayIcon();
+  buildSessionSegs();
+  startSessionStep(0, false).catch((e) => diag(e.message));
+}
+
+async function startSessionStep(idx, withTrans = true) {
+  if (!sessPlan || idx >= sessPlan.steps.length) { finishSession(); return; }
+  sessStepIdx = Math.max(0, idx);
+  const st = sessPlan.steps[sessStepIdx];
+  sessStepElapsed = 0;
+  sessHalfwayChimed = false;
+  sessFinal15Spoken = false;
+  sessReleaseSpoken = false;
+  sessLastTickSec = 99;
+  sessInTrans = withTrans && st.transitionBefore > 0;
+  sessTransRem = sessInTrans ? st.transitionBefore : 0;
+
+  await selectExercise(st.ex.id, st.side);
+  if (sessInTrans) {
+    coach.chimeSwitch();
+    $("trans-label").textContent = st.transitionLabel || `Up next · ${st.ex.title}`;
+    $("trans-sub").textContent = st.side === "L" ? "Take your time and switch to your left side" : `${formatClock(st.duration)} gentle hold · settle in comfortably`;
+    coach.speak(st.side === "L" ? `Take your time and switch to your left side for ${st.ex.title}` : `Next stretch: ${st.ex.title}. Take your time getting into position.`);
+  } else {
+    coach.chimeStart();
+    const sTxt = st.side === "R" ? "right side" : st.side === "L" ? "left side" : "";
+    coach.speak(`${st.ex.title}${sTxt ? ", " + sTxt : ""}. ${st.ex.cues[0] || ""}`);
+  }
+  updateSessionUI();
+  syncModeUI();
+}
+
+function finishSession() {
+  sessState = "done";
+  sessInTrans = false;
+  wake.release();
+  coach.chimeComplete();
+  coach.speak("Session complete. Wonderful work today.");
+  const st = recordSessionComplete(Math.max(sessActualSec, sessPlan.totalSec * 0.5), {
+    title: sessPlan.title, poses: sessPlan.items.length, programId: sessPlan.programId,
+  });
+  $("done-min").textContent = String(Math.max(1, Math.round((sessActualSec || sessPlan.totalSec) / 60)));
+  $("done-poses").textContent = String(sessPlan.items.length);
+  $("done-streak").textContent = String(st.streak || 1);
+  syncModeUI();
+}
+
+function updateSessionUI() {
+  if (!sessPlan || sessState !== "active") return;
+  const st = sessPlan.steps[sessStepIdx];
+  const remPose = Math.max(0, st.duration - sessStepElapsed);
+  let remTotal = remPose + (sessInTrans ? sessTransRem : 0);
+  for (let i = sessStepIdx + 1; i < sessPlan.steps.length; i++) {
+    remTotal += sessPlan.steps[i].duration + sessPlan.steps[i].transitionBefore;
+  }
+  $("sess-step-label").textContent = `${sessStepIdx + 1}/${sessPlan.steps.length}`;
+  $("sess-rem-total").textContent = `${formatClock(remTotal)} left`;
+  $("sess-pose-title").textContent = st.ex.title;
+  $("sess-side-badge").textContent = st.side === "R" ? "Right Side" : st.side === "L" ? "Left Side" : (st.isRebound ? "Final Rebound" : "Both Sides");
+  $("sess-clock").textContent = formatClock(remPose);
+
+  const frac = Math.min(1, sessStepElapsed / Math.max(st.duration, 1));
+  $("sess-ring").style.strokeDashoffset = String((213.63 * (1 - frac)).toFixed(2));
+
+  $("trans-banner").hidden = !sessInTrans;
+  if (sessInTrans) $("trans-count").textContent = String(Math.max(1, Math.ceil(sessTransRem)));
+
+  const nextSt = sessPlan.steps[sessStepIdx + 1];
+  const showUpNext = !sessInTrans && nextSt && remPose <= 20;
+  $("upnext-pill").hidden = !showUpNext;
+  if (showUpNext) {
+    const nextSide = nextSt.side === "L" ? " · Left Side" : (nextSt.side === "R" ? " · Right Side" : "");
+    $("upnext-name").textContent = (nextSt.ex.id === st.ex.id && nextSt.side === "L")
+      ? `Left Side · ${formatClock(nextSt.duration)}`
+      : `${nextSt.ex.title}${nextSide}`;
+  }
+
+  const mapped = mapPoseTimeToClipTime(st.ex, sessStepElapsed, st.duration);
+  if (sessInTrans) {
+    $("breath-text").textContent = "Transitioning · take a slow breath";
+    $("breath-dot").style.transform = "scale(1)"; $("breath-dot").style.opacity = "0.75";
+  } else if (mapped.stage === "entry") {
+    $("breath-text").textContent = "Ease gently into the stretch";
+    $("breath-dot").style.transform = "scale(1.05)"; $("breath-dot").style.opacity = "0.9";
+  } else if (mapped.stage === "exit") {
+    $("breath-text").textContent = "Slowly release out of the pose";
+    $("breath-dot").style.transform = "scale(0.85)"; $("breath-dot").style.opacity = "0.65";
+  } else {
+    const cyc = (sessStepElapsed % 10.0);
+    const inhaling = cyc < 4.0;
+    $("breath-text").textContent = inhaling ? "Breathe in deeply · 4s" : "Soften & exhale · 6s";
+    $("breath-dot").style.transform = inhaling ? "scale(1.5)" : "scale(0.82)";
+    $("breath-dot").style.opacity = inhaling ? "1" : "0.6";
+  }
+
+  const flip = (x) => st.side === "L" ? x.replace(/\bright\b/g, "\0").replace(/\bleft\b/g, "right").replace(/\0/g, "left") : x;
+  const cueIdx = mapped.stage === "entry" ? 0 : Math.min(st.ex.cues.length - 1, 1 + Math.floor(mapped.holdProgress * Math.max(1, st.ex.cues.length - 1)));
+  $("sess-cue").textContent = flip(st.ex.cues[cueIdx] || "");
+  $("sess-tip").textContent = st.ex.modTip ? `Easier: ${st.ex.modTip}` : "";
+
+  const segEls = $("sess-segs").children;
+  for (let i = 0; i < segEls.length; i++) {
+    const b = segEls[i].firstChild;
+    segEls[i].className = i < sessStepIdx ? "past" : "";
+    if (i < sessStepIdx) b.style.width = "100%";
+    else if (i === sessStepIdx) b.style.width = `${(frac * 100).toFixed(1)}%`;
+    else b.style.width = "0%";
+  }
+}
+
+function setSessPlayIcon() {
+  $("sess-play").setAttribute("aria-label", sessPlaying ? "Pause" : "Resume");
+  $("sess-playicon").innerHTML = sessPlaying ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 4l13 8-13 8z"/>';
+}
+
+// Event Wiring
+$("level-pills").onclick = (e) => {
+  const b = e.target.closest("button[data-level]"); if (!b) return;
+  sessIntensity = b.dataset.level;
+  savePrefs({ intensity: sessIntensity });
+  regenerateTodayFlow();
+};
+$("btn-knee-safe").onclick = () => {
+  sessKneeFriendly = !sessKneeFriendly;
+  savePrefs({ kneeFriendly: sessKneeFriendly });
+  regenerateTodayFlow();
+};
+$("dur-pills").onclick = (e) => {
+  const b = e.target.closest("button[data-min]"); if (!b) return;
+  sessTargetMin = Number(b.dataset.min);
+  savePrefs({ targetMinutes: sessTargetMin });
+  regenerateTodayFlow();
+};
+$("focus-pills").onclick = (e) => {
+  const b = e.target.closest("button[data-focus]"); if (!b) return;
+  sessFocus = b.dataset.focus;
+  regenerateTodayFlow();
+};
+$("btn-shuffle").onclick = regenerateTodayFlow;
+$("btn-start-flow").onclick = () => launchPlanSession(sessPlan, false);
+$("btn-launch-tv").onclick = () => launchPlanSession(sessPlan, true);
+$("btn-practice-one").onclick = () => { if (cur) launchPlanSession(buildSinglePosePlan(cur, 120), false); };
+
+$("explore-search").addEventListener("input", (e) => { exploreQuery = e.target.value; renderExploreList(); });
+$("explore-filters").onclick = (e) => {
+  const b = e.target.closest("button[data-ef]"); if (!b) return;
+  exploreFilter = b.dataset.ef;
+  for (const x of $("explore-filters").children) x.setAttribute("aria-pressed", String(x === b));
+  renderExploreList();
+};
+
+$("pref-knee").onclick = () => { sessKneeFriendly = !sessKneeFriendly; savePrefs({ kneeFriendly: sessKneeFriendly }); regenerateTodayFlow(); renderProgressTab(); };
+$("pref-voice").onclick = () => { coach.unlock(); coach.voiceOn = !coach.voiceOn; savePrefs({ voiceOn: coach.voiceOn }); $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn)); if (!coach.voiceOn) coach.stopSpeech(); renderProgressTab(); };
+$("pref-chimes").onclick = () => { coach.unlock(); coach.chimesOn = !coach.chimesOn; savePrefs({ chimesOn: coach.chimesOn }); $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn)); if (coach.chimesOn) coach.chimeHalfway(); renderProgressTab(); };
+$("pref-theme").onclick = () => { applyTheme(themeMode === "dark" ? "light" : "dark"); renderProgressTab(); };
+
+$("sess-play").onclick = () => { sessPlaying = !sessPlaying; setSessPlayIcon(); bumpChrome(); };
+$("sess-prev").onclick = () => { bumpChrome(); startSessionStep(Math.max(0, sessStepIdx - 1), false).catch((e) => diag(e.message)); };
+$("sess-next").onclick = () => { bumpChrome(); startSessionStep(sessStepIdx + 1, false).catch((e) => diag(e.message)); };
+$("btn-skip-trans").onclick = () => { if (!sessInTrans) return; sessInTrans = false; sessTransRem = 0; coach.chimeStart(); updateSessionUI(); syncModeUI(); };
+$("sess-plus30").onclick = () => { if (sessState !== "active") return; sessPlan.steps[sessStepIdx].duration += 30; bumpChrome(); updateSessionUI(); };
+$("tog-chimes").onclick = () => { coach.unlock(); coach.chimesOn = !coach.chimesOn; savePrefs({ chimesOn: coach.chimesOn }); $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn)); if (coach.chimesOn) coach.chimeHalfway(); };
+$("tog-voice").onclick = () => { coach.unlock(); coach.voiceOn = !coach.voiceOn; savePrefs({ voiceOn: coach.voiceOn }); $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn)); if (!coach.voiceOn) coach.stopSpeech(); };
+$("sess-end").onclick = () => { sessState = "idle"; sessInTrans = false; wake.release(); coach.stopSpeech(); syncModeUI(); };
+$("btn-new-session").onclick = () => { sessState = "idle"; activeTab = "today"; regenerateTodayFlow(); syncModeUI(); };
+$("btn-done-prog").onclick = () => switchTab("programs");
+
+window.addEventListener("keydown", (e) => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (sessState === "active") {
+    bumpChrome();
+    if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); $("sess-play").click(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); sessInTrans ? $("btn-skip-trans").click() : $("sess-next").click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); $("sess-prev").click(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); $("sess-plus30").click(); }
+    else if (e.key === "t" || e.key === "T") { toggleTVMode(undefined, true); }
+    else if (e.key === "v" || e.key === "V") { $("tog-voice").click(); }
+    else if (e.key === "m" || e.key === "M") { $("tog-muscles").click(); }
+    else if (e.key === "Escape") { $("sess-end").click(); }
+  }
+});
+
+// Boot
+Promise.all([
+  loadRig(activeModelKey),
+  getRetry("exercises.json?v=" + ASSET_V).then((r) => r.json()),
+]).then(async ([rig, list]) => {
+  EX = list;
+  activeRig = rig;
+  if (rig.root) rig.root.visible = true;
+  applyTheme(themeMode);
+  $("m-gavin").setAttribute("aria-pressed", String(activeModelKey === "gavin"));
+  $("tog-muscles").hidden = (activeModelKey !== "studio");
+  $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn));
+  $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn));
+
+  sessPlan = generateSession(EX, {
+    targetMinutes: sessTargetMin, focus: sessFocus,
+    intensity: sessIntensity, kneeFriendly: sessKneeFriendly,
+  });
+  renderTodayBuilder();
+  renderProgramsTab();
+  renderExploreList();
+  renderProgressTab();
+
+  const want = location.hash.slice(1);
+  if (activeTab === "explore") {
+    const first = EX.find((e) => e.id === want) || EX[0];
+    await selectExercise(first.id, "R");
+  } else {
+    const firstItem = sessPlan.items[0];
+    await selectExercise(firstItem.ex.id, firstItem.ex.sided ? "R" : "");
+  }
+  syncModeUI();
+  $("loading").hidden = true;
+  window.__bootStage = "ready";
+}).catch((err) => {
+  $("loading").textContent = "Couldn’t load 3D figure (" + (err && err.message || err) + ").";
+  console.error(err);
+});
+
+window.__tab = (name) => switchTab(name);
+window.__mode = (m) => switchTab(m === "library" ? "explore" : "today");
+window.__startSession = () => $("btn-start-flow").click();
+window.__skipStep = () => $("sess-next").click();
+window.__tvMode = (on) => toggleTVMode(!!on, false);
+window.__chromeIdle = (on) => document.body.classList.toggle("chrome-idle", !!on);
+window.__advanceSession = (sec) => { if (sessState === "active") { sessStepElapsed += sec; updateSessionUI(); } };
+window.__showTransition = () => { if (sessState === "active") { startSessionStep(Math.min(sessStepIdx + 1, sessPlan.steps.length - 1), true); } };
+window.__finishSession = () => { if (sessState === "active") finishSession(); };
+window.__seek = (x) => { playing = false; seek(x); };
+window.__view = (n) => setView(n, true);
+window.__ex = (id, sd) => selectExercise(id, sd);
+window.__model = (key) => switchModel(key);
+window.__theme = (mode) => applyTheme(mode);
+window.__muscles = (on) => { showMuscles = !!on; $("tog-muscles").setAttribute("aria-pressed", String(showMuscles)); updateMuscleDisplay(); };
+window.__cam = (p, tg) => { tween = null; camera.position.set(...p); controls.target.set(...tg); controls.update(); };
+
+const clock = new THREE.Clock();
+let wallTime = 0;
+renderer.setAnimationLoop(() => { try { frame(); } catch (e) { diag("frame: " + (e && e.message || e)); } });
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  wallTime += dt;
+  const pulse = 0.86 + 0.14 * Math.sin(wallTime * 1.6);
+
+  if (sessState === "active" && sessPlan) {
+    const st = sessPlan.steps[sessStepIdx];
+    if (sessPlaying) {
+      if (sessInTrans) {
+        sessTransRem -= dt;
+        const ceilRem = Math.ceil(sessTransRem);
+        if (ceilRem <= 3 && ceilRem >= 1 && ceilRem < sessLastTickSec) {
+          sessLastTickSec = ceilRem;
+          coach.chimeTick();
+        }
+        if (sessTransRem <= 0) {
+          sessInTrans = false; sessTransRem = 0;
+          coach.chimeStart();
+          const sTxt = st.side === "R" ? "right side" : st.side === "L" ? "left side" : "";
+          coach.speak(`Begin ${st.ex.title}${sTxt ? ", " + sTxt : ""}.`);
+          bumpChrome();
+        }
+      } else {
+        sessStepElapsed += dt;
+        sessActualSec += dt;
+        const rem = st.duration - sessStepElapsed;
+        if (!sessHalfwayChimed && sessStepElapsed >= st.duration * 0.5 && st.duration >= 90) {
+          sessHalfwayChimed = true;
+          coach.chimeHalfway();
+          coach.speak("Halfway. Soften into your breath.");
+        }
+        if (!sessFinal15Spoken && rem <= 15 && st.duration >= 60) {
+          sessFinal15Spoken = true;
+          coach.speak("Fifteen seconds left.");
+        }
+        if (!sessReleaseSpoken && rem <= 4.5 && st.duration >= 30) {
+          sessReleaseSpoken = true;
+          coach.chimeRelease();
+          coach.speak("Slowly release out of the pose.");
+        }
+        if (sessStepElapsed >= st.duration) {
+          startSessionStep(sessStepIdx + 1, true).catch((e) => diag(e.message));
+        }
+      }
+    }
+    if (!tween && !userOrbited && camBasePos && camBaseTarget && !sessInTrans && sessPlaying) {
+      const ang = Math.sin(wallTime * 0.24) * 0.19;
+      const off = camBasePos.clone().sub(camBaseTarget);
+      off.applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+      camera.position.copy(camBaseTarget).add(off);
+      controls.target.copy(camBaseTarget);
+    }
+    const mapped = sessInTrans
+      ? { clipTime: Math.min(st.ex.duration * 0.35, (wallTime * 0.5) % Math.max(st.ex.duration, 1)) }
+      : mapPoseTimeToClipTime(st.ex, sessStepElapsed, st.duration);
+    if (activeRig?.mixer && activeRig?.action) {
+      activeRig.action.time = mapped.clipTime;
+      activeRig.mixer.update(0);
+    }
+    updateSessionUI();
+  } else if (activeRig?.mixer && activeRig?.action && playing) {
+    t = (t + dt * speed) % DUR;
+    activeRig.action.time = t;
+    activeRig.mixer.update(0);
+    ui();
+  }
+
+  if (activeRig?.studioUniforms) activeRig.studioUniforms.uPulse.value = pulse;
+  if (tween) {
+    const k = Math.min(1, (performance.now() - tween.t0) / tween.d), e = k * k * (3 - 2 * k);
+    camera.position.lerpVectors(tween.from.p, tween.to.p, e);
+    controls.target.lerpVectors(tween.from.t, tween.to.t, e);
+    if (k >= 1) tween = null;
+  }
+  controls.update();
+  scene.updateMatrixWorld();
+  updateRigDQ(activeRig);
+  renderer.render(scene, camera);
+}
+</script>
+</body></html>
