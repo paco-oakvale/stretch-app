@@ -2,7 +2,7 @@
   "name": "pliability flow · 3D Mobility Studio",
   "short_name": "Pliability Flow",
   "description": "Gentle, guided 3D daily mobility flows designed for phone and TV casting.",
-  "start_url": "./?v=59",
+  "start_url": "./?v=60",
   "display": "standalone",
   "background_color": "#09090b",
   "theme_color": "#09090b",

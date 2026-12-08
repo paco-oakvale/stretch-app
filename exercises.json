@@ -1600,27 +1600,27 @@
     "family": "Seated",
     "title": "Bound Angle",
     "sided": false,
-    "duration": 20.5,
+    "duration": 23.5,
     "phases": [
       {
         "label": "Set up gently",
         "start": 0.0,
-        "end": 2.02
+        "end": 2.7
       },
       {
         "label": "Ease into the stretch",
-        "start": 2.02,
-        "end": 4.5
+        "start": 2.7,
+        "end": 6.0
       },
       {
         "label": "Gentle butterfly hold",
-        "start": 4.5,
-        "end": 16.5
+        "start": 6.0,
+        "end": 18.0
       },
       {
         "label": "Slowly release",
-        "start": 16.5,
-        "end": 20.5
+        "start": 18.0,
+        "end": 23.5
       }
     ],
     "cues": [
@@ -1701,27 +1701,27 @@
     "family": "Seated",
     "title": "Single Leg Forward Fold",
     "sided": true,
-    "duration": 20.5,
+    "duration": 23.5,
     "phases": [
       {
         "label": "Set up gently",
         "start": 0.0,
-        "end": 2.02
+        "end": 2.7
       },
       {
         "label": "Ease into the stretch",
-        "start": 2.02,
-        "end": 4.5
+        "start": 2.7,
+        "end": 6.0
       },
       {
         "label": "Gentle single-leg hinge hold",
-        "start": 4.5,
-        "end": 16.5
+        "start": 6.0,
+        "end": 18.0
       },
       {
         "label": "Slowly release",
-        "start": 16.5,
-        "end": 20.5
+        "start": 18.0,
+        "end": 23.5
       }
     ],
     "cues": [
@@ -1752,27 +1752,27 @@
     "family": "Seated",
     "title": "Seated Cross Shin",
     "sided": true,
-    "duration": 20.5,
+    "duration": 23.5,
     "phases": [
       {
         "label": "Set up gently",
         "start": 0.0,
-        "end": 2.02
+        "end": 2.7
       },
       {
         "label": "Ease into the stretch",
-        "start": 2.02,
-        "end": 4.5
+        "start": 2.7,
+        "end": 6.0
       },
       {
         "label": "Gentle cross-legged lean hold",
-        "start": 4.5,
-        "end": 16.5
+        "start": 6.0,
+        "end": 18.0
       },
       {
         "label": "Slowly release",
-        "start": 16.5,
-        "end": 20.5
+        "start": 18.0,
+        "end": 23.5
       }
     ],
     "cues": [
