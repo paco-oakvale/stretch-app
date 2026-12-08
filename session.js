@@ -1,4 +1,5 @@
 // Pliability-style randomized guided stretching session engine, hold-loop mapper, and Web Audio singing-bowl coach.
+import { getAccountNamespace } from "./auth.js?v=61";
 
 // Natural Pliability posture progression so you never bounce awkwardly up and down off the mat
 const FLOW_ORDER = {
@@ -842,8 +843,30 @@ export const FOCUS_META = {
   recovery: { title: "Deep Recovery Flow", sub: "Calm Downregulation & Breath" },
 };
 
-const STATS_KEY = "pliability-stats-v1";
-const PREFS_KEY = "pliability-prefs-v1";
+const LEGACY_STATS_KEY = "pliability-stats-v1";
+const LEGACY_PREFS_KEY = "pliability-prefs-v1";
+
+function scopedKey(kind) {
+  const ns = getAccountNamespace();
+  return `pliability-${kind}-v2:${ns}`;
+}
+
+export function migrateLegacyProgressToAccount() {
+  const ns = getAccountNamespace();
+  if (!ns || ns === "guest") return;
+  try {
+    const sKey = scopedKey("stats");
+    if (!localStorage.getItem(sKey)) {
+      const legacy = localStorage.getItem(LEGACY_STATS_KEY);
+      if (legacy) localStorage.setItem(sKey, legacy);
+    }
+    const pKey = scopedKey("prefs");
+    if (!localStorage.getItem(pKey)) {
+      const legacyP = localStorage.getItem(LEGACY_PREFS_KEY);
+      if (legacyP) localStorage.setItem(pKey, legacyP);
+    }
+  } catch {}
+}
 
 export function loadPrefs() {
   const defaults = {
@@ -857,7 +880,11 @@ export function loadPrefs() {
     theme: "dark",
   };
   try {
-    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
+    const raw = JSON.parse(
+      localStorage.getItem(scopedKey("prefs")) ||
+      (getAccountNamespace() === "guest" ? localStorage.getItem(LEGACY_PREFS_KEY) : null) ||
+      "null"
+    );
     if (raw && typeof raw === "object") return { ...defaults, ...raw };
   } catch {}
   return defaults;
@@ -865,13 +892,17 @@ export function loadPrefs() {
 
 export function savePrefs(patch) {
   const next = { ...loadPrefs(), ...patch };
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch {}
+  try { localStorage.setItem(scopedKey("prefs"), JSON.stringify(next)); } catch {}
   return next;
 }
 
 export function loadStats() {
   try {
-    const raw = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+    const raw = JSON.parse(
+      localStorage.getItem(scopedKey("stats")) ||
+      (getAccountNamespace() === "guest" ? localStorage.getItem(LEGACY_STATS_KEY) : null) ||
+      "null"
+    );
     if (raw && typeof raw.sessions === "number") {
       if (!Array.isArray(raw.days)) raw.days = raw.lastDay ? [raw.lastDay] : [];
       if (!Array.isArray(raw.history)) raw.history = [];
@@ -880,6 +911,11 @@ export function loadStats() {
     }
   } catch {}
   return { sessions: 0, totalMin: 0, lastDay: null, streak: 0, days: [], history: [], completedPrograms: [] };
+}
+
+export function saveStatsDirect(st) {
+  try { localStorage.setItem(scopedKey("stats"), JSON.stringify(st)); } catch {}
+  return st;
 }
 
 export function getWeekProgress(st = loadStats()) {
@@ -929,6 +965,6 @@ export function recordSessionComplete(durationSec, meta = {}) {
     cp.add(meta.programId);
     st.completedPrograms = [...cp];
   }
-  try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch {}
+  try { localStorage.setItem(scopedKey("stats"), JSON.stringify(st)); } catch {}
   return st;
 }

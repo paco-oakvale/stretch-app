@@ -600,6 +600,75 @@ body.in-session.chrome-idle .upnext-pill { bottom: 26px; }
 .complete-stat span { font-family: var(--font-num); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .complete-actions { width: 100%; display: flex; gap: 8px; }
 
+/* Account Pill & Auth Modal */
+.acct-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 4px;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+  color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.acct-pill:hover { border-color: var(--border-hi); background: var(--surface-2); }
+.acct-avatar {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-num); font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+  background: var(--volt); color: var(--volt-ink);
+}
+.acct-pill.is-guest .acct-avatar { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border-hi); }
+body.in-session .topbar .acct-pill { display: none; }
+
+.auth-modal {
+  position: fixed; inset: 0; z-index: 28; display: grid; place-items: center; padding: 18px;
+  background: rgba(6, 6, 8, 0.78); backdrop-filter: blur(18px);
+}
+:root[data-theme="light"] .auth-modal { background: rgba(231, 235, 232, 0.82); }
+.auth-card {
+  position: relative; width: min(390px, 100%); background: var(--surface);
+  border: 1px solid var(--border-hi); border-radius: 26px; padding: 24px 22px 20px;
+  display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-lg);
+}
+.auth-close {
+  position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  font-size: 13px; cursor: pointer; display: grid; place-items: center;
+}
+.auth-close:hover { color: var(--ink); border-color: var(--border-hi); }
+.auth-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+}
+.auth-tabs button {
+  border: 0; background: transparent; color: var(--muted); padding: 7px 10px;
+  border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.auth-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.auth-field { display: flex; flex-direction: column; gap: 5px; }
+.auth-field label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; font-family: var(--font-num); }
+.auth-field input, .sync-box textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--ink);
+  font-size: 14px; font-family: inherit; outline: none;
+}
+.auth-field input:focus, .sync-box textarea:focus { border-color: var(--volt); }
+.auth-err { font-size: 12px; color: #ff6b6b; min-height: 16px; line-height: 1.35; }
+.auth-ok { font-size: 12px; color: var(--safe); line-height: 1.35; }
+.auth-guest-btn {
+  border: 0; background: transparent; color: var(--muted); font-size: 12.5px;
+  cursor: pointer; padding: 4px; text-align: center; text-decoration: underline;
+}
+.auth-guest-btn:hover { color: var(--ink); }
+.acct-card-head { display: flex; align-items: center; gap: 11px; }
+.acct-card-avatar {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--volt); color: var(--volt-ink); font-family: var(--font-num); font-weight: 800; font-size: 14px;
+}
+.acct-card-avatar.is-guest { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border-hi); }
+.acct-card-meta { min-width: 0; flex: 1; }
+.acct-card-meta b { display: block; font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-card-meta small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acct-btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.sync-box { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+.sync-box textarea { min-height: 62px; font-size: 11px; font-family: var(--font-num); resize: vertical; }
+
 /* Explore Timeline Dock (only visible in Explore tab) */
 .dock {
   background: var(--surface); border-top: 1px solid var(--border); z-index: 6;
@@ -833,6 +902,10 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
           <div class="week-dots" id="week-dots"></div>
           <span class="week-label" id="week-label"><b>0</b> of 7</span>
         </div>
+        <button class="acct-pill is-guest" id="acct-pill" title="Account & progress profile">
+          <span class="acct-avatar" id="acct-avatar">IN</span>
+          <span id="acct-pill-label">Sign in</span>
+        </button>
         <div class="ctrl-cluster" id="cam-cluster" role="group" aria-label="Camera angle">
           <button class="chip" id="v-three" aria-pressed="true">¾</button>
           <button class="chip" id="v-side" aria-pressed="false">Side</button>
@@ -994,6 +1067,32 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
         <div class="stat-box"><b id="prof-sessions">0</b><span>Sessions</span></div>
       </div>
       <div class="panel-scroll">
+        <div class="pref-card" id="acct-profile-card">
+          <div class="eyebrow-mono">Account</div>
+          <div class="acct-card-head">
+            <div class="acct-card-avatar is-guest" id="acct-card-avatar">GU</div>
+            <div class="acct-card-meta">
+              <b id="acct-card-name">Guest Mode</b>
+              <small id="acct-card-email">Sign in to tie progress & settings to your profile</small>
+            </div>
+          </div>
+          <div class="acct-btn-row" id="acct-btn-row">
+            <button class="btn-mini-volt" id="btn-acct-signin" type="button">Sign In</button>
+            <button class="chip" id="btn-acct-sync-toggle" type="button" style="padding:6px 10px">Sync Backup</button>
+            <button class="chip" id="btn-acct-signout" type="button" style="padding:6px 10px" hidden>Sign Out</button>
+          </div>
+          <div class="sync-box" id="acct-sync-box" hidden>
+            <div style="font-size:11.5px;color:var(--muted);line-height:1.4">
+              Transfer your streak, session history & settings between phone, Mac, or TV using a sync code.
+            </div>
+            <div class="acct-btn-row">
+              <button class="chip pill-solid" id="btn-sync-export" type="button" style="padding:5px 10px">Generate & Copy Code</button>
+              <button class="chip" id="btn-sync-import" type="button" style="padding:5px 10px">Restore From Code</button>
+            </div>
+            <textarea id="sync-code-input" placeholder="Paste PLIA1.… sync code here to restore progress"></textarea>
+            <div class="auth-ok" id="sync-status" hidden></div>
+          </div>
+        </div>
         <div class="pref-card">
           <div class="eyebrow-mono">This Week</div>
           <div class="complete-week" id="prof-week" style="justify-content:space-between;width:100%"></div>
@@ -1127,6 +1226,44 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
         </div>
       </div>
     </div>
+
+    <!-- Account Sign-In / Create Account Modal -->
+    <div class="auth-modal" id="auth-modal" hidden>
+      <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button class="auth-close" id="auth-close" type="button" aria-label="Close">✕</button>
+        <div style="display:flex;align-items:center;gap:9px">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="4" y="14.5" width="11.5" height="5" rx="2.5" transform="rotate(-28 4 14.5)" fill="var(--volt)"/>
+            <rect x="10.5" y="9" width="13" height="5" rx="2.5" transform="rotate(-28 10.5 9)" fill="var(--ink)"/>
+          </svg>
+          <div>
+            <h2 id="auth-title" style="margin:0;font-size:19px;font-weight:800;letter-spacing:-0.02em">Your Mobility Account</h2>
+            <div style="font-size:12px;color:var(--muted)">Keep streaks, sessions & preferences tied to you</div>
+          </div>
+        </div>
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="auth-tab-in" aria-pressed="true">Sign In</button>
+          <button type="button" id="auth-tab-up" aria-pressed="false">Create Account</button>
+        </div>
+        <form id="auth-form" style="display:flex;flex-direction:column;gap:11px" novalidate>
+          <div class="auth-field" id="auth-name-wrap" hidden>
+            <label for="auth-name">Name</label>
+            <input id="auth-name" type="text" autocomplete="name" placeholder="Your name">
+          </div>
+          <div class="auth-field">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          </div>
+          <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          </div>
+          <div class="auth-err" id="auth-err"></div>
+          <button class="btn-volt" id="auth-submit" type="submit" style="width:100%;justify-content:center">Sign In</button>
+        </form>
+        <button class="auth-guest-btn" id="auth-guest" type="button">Continue as Guest</button>
+      </div>
+    </div>
   </div>
 
   <!-- Explore Timeline Dock (Desktop/Landscape Explore tab) -->
@@ -1174,16 +1311,21 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { isGymClothing, styleGymClothing } from "./outfit.js";
-import { getMuscleMask, getMuscleLabels, makeMatTexture } from "./muscles.js";
+import { isGymClothing, styleGymClothing } from "./outfit.js?v=61";
+import { getMuscleMask, getMuscleLabels, makeMatTexture } from "./muscles.js?v=61";
+import {
+  getCurrentUser, hasAuthChoice, signIn, createAccount, signOut, continueAsGuest,
+  exportAccountSnapshot, importAccountSnapshot,
+} from "./auth.js?v=61";
 import {
   FOCUS_META, PROGRAMS, STUDIO_VOICES, ZONE_LABELS, getPoseZone, formatTodayLabel,
   generateSession, buildSessionPlan, buildProgramPlan, buildSinglePosePlan,
   swapSessionItem, mapPoseTimeToClipTime, formatClock, SoundCoach, WakeKeeper,
-  loadPrefs, savePrefs, loadStats, getWeekProgress, recordSessionComplete,
-} from "./session.js";
+  loadPrefs, savePrefs, loadStats, saveStatsDirect, migrateLegacyProgressToAccount,
+  getWeekProgress, recordSessionComplete,
+} from "./session.js?v=61";
 
-const ASSET_V = "60";
+const ASSET_V = "61";
 const qs = new URLSearchParams(location.search);
 const prefs = loadPrefs();
 let PHASES = [], DUR = 1, EX = [], cur = null, side = "R";
@@ -1861,7 +2003,7 @@ function regenerateTodayFlow(resetMix = false) {
 
 function renderTodayBuilder() {
   renderWeekTracker();
-  $("today-greet").textContent = formatTodayLabel();
+  renderAccountUI();
   for (const b of $("level-pills").children) b.setAttribute("aria-pressed", String(b.dataset.level === sessIntensity));
   $("btn-knee-safe").setAttribute("aria-pressed", String(sessKneeFriendly));
   for (const b of $("dur-pills").children) b.setAttribute("aria-pressed", String(Number(b.dataset.min) === sessTargetMin));
@@ -1991,6 +2133,151 @@ function renderExploreList() {
     box.appendChild(row);
   }
 }
+
+function renderAccountUI() {
+  const u = getCurrentUser();
+  const signedIn = !!(u && !u.isGuest);
+  const pill = $("acct-pill");
+  if (pill) {
+    pill.classList.toggle("is-guest", !signedIn);
+    $("acct-avatar").textContent = signedIn ? u.initials : "IN";
+    $("acct-pill-label").textContent = signedIn ? u.name : "Sign in";
+    pill.title = signedIn ? `${u.email} · View profile` : "Sign in to your account";
+  }
+  const ca = $("acct-card-avatar");
+  if (ca) {
+    ca.classList.toggle("is-guest", !signedIn);
+    ca.textContent = signedIn ? u.initials : "GU";
+    $("acct-card-name").textContent = signedIn ? u.name : "Guest Mode";
+    $("acct-card-email").textContent = signedIn ? u.email : "Sign in to tie progress & settings to your profile";
+    $("btn-acct-signin").hidden = signedIn;
+    $("btn-acct-signout").hidden = !signedIn;
+  }
+  const greet = $("today-greet");
+  if (greet) {
+    greet.textContent = signedIn ? `${u.name} · ${formatTodayLabel()}` : `Daily Drop · ${formatTodayLabel()}`;
+  }
+}
+
+function applyAccountState() {
+  const p = loadPrefs();
+  sessTargetMin = [15, 20, 30, 40].includes(p.targetMinutes) ? p.targetMinutes : 20;
+  sessIntensity = p.intensity || "gentle";
+  sessKneeFriendly = !!p.kneeFriendly;
+  coach.voiceOn = p.voiceOn !== false;
+  coach.setVoice(p.voiceId || "sarah");
+  coach.musicOn = p.musicOn !== false;
+  coach.chimesOn = p.chimesOn !== false;
+  if (!qs.get("theme")) {
+    themeMode = p.theme || "dark";
+    applyTheme(themeMode);
+  }
+  $("tog-music").setAttribute("aria-pressed", String(coach.musicOn));
+  $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn));
+  $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn));
+  renderAccountUI();
+  renderWeekTracker();
+  if (EX.length) {
+    sessPlan = generateSession(EX, {
+      targetMinutes: sessTargetMin, focus: sessFocus,
+      intensity: sessIntensity, kneeFriendly: sessKneeFriendly,
+      mixOffset: sessMixOffset,
+    });
+    renderTodayBuilder();
+    renderProgramsTab();
+    renderProgressTab();
+  }
+}
+
+let authMode = "in";
+function openAuthModal(mode = "in") {
+  authMode = mode;
+  $("auth-tab-in").setAttribute("aria-pressed", String(mode === "in"));
+  $("auth-tab-up").setAttribute("aria-pressed", String(mode === "up"));
+  $("auth-name-wrap").hidden = mode !== "up";
+  $("auth-submit").textContent = mode === "up" ? "Create Account" : "Sign In";
+  $("auth-password").setAttribute("autocomplete", mode === "up" ? "new-password" : "current-password");
+  $("auth-err").textContent = "";
+  $("auth-modal").hidden = false;
+  setTimeout(() => $("auth-email").focus(), 40);
+}
+function closeAuthModal() { $("auth-modal").hidden = true; }
+
+$("acct-pill").onclick = () => {
+  const u = getCurrentUser();
+  if (u && !u.isGuest) switchTab("progress");
+  else openAuthModal("in");
+};
+$("btn-acct-signin").onclick = () => openAuthModal("in");
+$("btn-acct-signout").onclick = () => {
+  signOut();
+  applyAccountState();
+  openAuthModal("in");
+};
+$("btn-acct-sync-toggle").onclick = () => {
+  $("acct-sync-box").hidden = !$("acct-sync-box").hidden;
+  $("sync-status").hidden = true;
+};
+$("btn-sync-export").onclick = async () => {
+  const code = exportAccountSnapshot(loadStats(), loadPrefs());
+  $("sync-code-input").value = code;
+  const st = $("sync-status");
+  st.hidden = false;
+  try {
+    await navigator.clipboard.writeText(code);
+    st.textContent = "Sync code copied to clipboard! Paste it on your other device.";
+  } catch {
+    st.textContent = "Sync code generated above — copy it to restore on another device.";
+  }
+};
+$("btn-sync-import").onclick = () => {
+  const res = importAccountSnapshot($("sync-code-input").value);
+  const st = $("sync-status");
+  st.hidden = false;
+  if (!res.ok) {
+    st.style.color = "#ff6b6b";
+    st.textContent = res.error;
+    return;
+  }
+  saveStatsDirect(res.stats);
+  if (res.prefs) savePrefs(res.prefs);
+  applyAccountState();
+  st.style.color = "var(--safe)";
+  st.textContent = `Restored ${res.stats.sessions || 0} sessions & ${res.stats.totalMin || 0} min into your active profile!`;
+};
+$("auth-tab-in").onclick = () => openAuthModal("in");
+$("auth-tab-up").onclick = () => openAuthModal("up");
+$("auth-close").onclick = () => {
+  if (!hasAuthChoice()) continueAsGuest();
+  closeAuthModal();
+  renderAccountUI();
+};
+$("auth-guest").onclick = () => {
+  continueAsGuest();
+  closeAuthModal();
+  applyAccountState();
+};
+$("auth-form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("auth-err").textContent = "";
+  const email = $("auth-email").value;
+  const pw = $("auth-password").value;
+  const name = $("auth-name").value;
+  const btn = $("auth-submit");
+  btn.disabled = true;
+  btn.textContent = authMode === "up" ? "Creating…" : "Signing in…";
+  const res = authMode === "up" ? await createAccount(email, pw, name) : await signIn(email, pw);
+  btn.disabled = false;
+  btn.textContent = authMode === "up" ? "Create Account" : "Sign In";
+  if (!res.ok) {
+    $("auth-err").textContent = res.error;
+    return;
+  }
+  migrateLegacyProgressToAccount();
+  $("auth-password").value = "";
+  closeAuthModal();
+  applyAccountState();
+};
 
 function renderProgressTab() {
   const st = loadStats();
@@ -2352,8 +2639,12 @@ Promise.all([
     await selectExercise(firstItem.ex.id, firstItem.ex.sided ? "R" : "");
   }
   syncModeUI();
+  renderAccountUI();
   $("loading").hidden = true;
   window.__bootStage = "ready";
+  if (!hasAuthChoice() && !qs.get("mode") && !qs.get("ex") && !location.hash) {
+    openAuthModal("in");
+  }
 }).catch((err) => {
   $("loading").textContent = "Couldn’t load 3D figure (" + (err && err.message || err) + ").";
   console.error(err);
@@ -2374,6 +2665,10 @@ window.__ex = (id, sd) => selectExercise(id, sd);
 window.__model = (key) => switchModel(key);
 window.__theme = (mode) => applyTheme(mode);
 window.__muscles = (on) => { showMuscles = !!on; $("tog-muscles").setAttribute("aria-pressed", String(showMuscles)); updateMuscleDisplay(); };
+window.__openAuth = (m) => openAuthModal(m || "in");
+window.__signIn = (em, pw) => signIn(em, pw).then((r) => { if (r.ok) { migrateLegacyProgressToAccount(); closeAuthModal(); applyAccountState(); } return r; });
+window.__signOut = () => { signOut(); applyAccountState(); };
+window.__currentUser = () => getCurrentUser();
 window.__cam = (p, tg) => { tween = null; camera.position.set(...p); controls.target.set(...tg); controls.update(); };
 
 const clock = new THREE.Clock();
