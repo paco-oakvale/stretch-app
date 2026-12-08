@@ -668,6 +668,10 @@ body.in-session .topbar .acct-pill { display: none; }
 .acct-btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
 .sync-box { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
 .sync-box textarea { min-height: 62px; font-size: 11px; font-family: var(--font-num); resize: vertical; }
+.sheet-grab { display: none; }
+.today-body { display: contents; }
+.ex-cues-toggle { display: none; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
+.ex-cues-toggle:hover { color: var(--ink); }
 
 /* Explore Timeline Dock (only visible in Explore tab) */
 .dock {
@@ -812,25 +816,50 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
   /* Full-width bottom sheet sitting neatly above native bottom tab bar */
   .app-panel {
     top: auto; bottom: 0; left: 0; right: 0; width: 100%;
-    max-height: 58%;
-    border-radius: 24px 24px 0 0; border-bottom: none; border-left: none; border-right: none;
-    padding: 13px 14px 12px; gap: 8px;
+    max-height: 65%;
+    border-radius: 22px 22px 0 0; border-bottom: none; border-left: none; border-right: none;
+    padding: 6px 14px 10px; gap: 7px;
+    transition: max-height .24s cubic-bezier(.2,.8,.2,1);
   }
-  /* Programs & Progress get more room to browse comfortably */
-  #panel-programs, #panel-progress { max-height: 72%; }
-  .panel-title { font-size: 19.5px; }
-  .panel-sub { font-size: 11.5px; }
-  .level-seg button, .knee-btn { padding: 5px 7px; font-size: 11px; }
-  .dur-seg button { padding: 5px 2px; font-size: 11.5px; }
-  .focus-grid { gap: 5px; }
-  .focus-tile { padding: 6.5px 2px 5.5px; border-radius: 11px; gap: 2.5px; }
-  .focus-tile svg { width: 15px; height: 15px; }
+  .app-panel.sheet-expanded { max-height: 84% !important; }
+  .sheet-grab {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 4px 0 3px; cursor: pointer; flex: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .sheet-grab-bar { width: 38px; height: 4px; border-radius: 999px; background: var(--border-hi); }
+  .sheet-grab-lbl { font-family: var(--font-num); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  /* Programs & Progress get generous browse room */
+  #panel-programs, #panel-progress { max-height: 74%; }
+  #panel-explore { max-height: 67%; }
+
+  /* Today tab: single smooth scrollable body so the exercise list is NEVER squished */
+  .today-body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: flex; flex-direction: column; gap: 7px; padding-right: 2px;
+  }
+  #panel-today #flow-list { flex: none; overflow: visible; padding-right: 0; }
+  #panel-today .flow-cta { padding-top: 6px; border-top: 1px solid var(--border); }
+
+  /* Explore tab: compact collapsible pose cues bar so 5-6 exercises show at once */
+  #panel-explore #ex-detail { padding: 8px 10px; gap: 6px; }
+  #panel-explore #ex-detail:not(.open) .ex-cues,
+  #panel-explore #ex-detail:not(.open) .tip-box { display: none; }
+  #panel-explore .ex-cues-toggle { display: inline-flex; }
+
+  .panel-title { font-size: 18px; }
+  .panel-sub { font-size: 11px; }
+  .level-seg button, .knee-btn { padding: 4.5px 6px; font-size: 11px; }
+  .dur-seg button { padding: 4.5px 2px; font-size: 11px; }
+  .focus-grid { gap: 4px; }
+  .focus-tile { padding: 5px 2px 4px; border-radius: 10px; gap: 2px; }
+  .focus-tile svg { width: 14px; height: 14px; }
   .focus-tile span { font-size: 9.5px; }
-  .flow-row { padding: 7px 9px; gap: 8px; border-radius: 12px; }
+  .flow-row { padding: 7px 9px; gap: 8px; border-radius: 11px; }
   .flow-idx { width: 22px; height: 22px; font-size: 10px; }
   .flow-name { font-size: 13px; }
-  .tip-box { padding: 6.5px 9px; font-size: 11px; }
-  .btn-volt { height: 44px; font-size: 14px; }
+  .tip-box { padding: 6px 9px; font-size: 11px; }
+  .btn-volt { height: 42px; font-size: 14px; }
 
   /* Active Mobile Player */
   body.in-session .topbar { top: calc(16px + env(safe-area-inset-top, 0px)); padding: 0 12px; }
@@ -923,6 +952,10 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
 
     <!-- ============ TAB 1: TODAY (Daily Flow Builder) ============ -->
     <aside class="app-panel" id="panel-today" hidden>
+      <div class="sheet-grab" data-sheet="panel-today" title="Expand or collapse sheet">
+        <span class="sheet-grab-bar"></span>
+        <span class="sheet-grab-lbl">Expand ▴</span>
+      </div>
       <div class="panel-head-row">
         <div style="display:flex;align-items:center;gap:8px">
           <span class="today-pill"><span class="today-dot"></span>Today</span>
@@ -940,6 +973,7 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
         </div>
       </div>
 
+      <div class="today-body" id="today-body">
       <div style="flex:none">
         <h1 class="panel-title" id="flow-title">Daily Mobility Flow</h1>
         <div class="panel-sub">
@@ -994,6 +1028,7 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
       <div class="tip-box" id="today-tip">
         <b>Tip:</b> <span id="today-tip-text">Move slowly and use a cushion or folded towel whenever you want extra support.</span>
       </div>
+      </div>
 
       <div class="flow-cta">
         <button class="btn-volt" id="btn-start-flow">
@@ -1018,6 +1053,10 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
 
     <!-- ============ TAB 3: EXPLORE (Full 46-Pose Studio Browser) ============ -->
     <aside class="app-panel" id="panel-explore" hidden>
+      <div class="sheet-grab" data-sheet="panel-explore" title="Expand or collapse exercise list">
+        <span class="sheet-grab-bar"></span>
+        <span class="sheet-grab-lbl">Expand ▴</span>
+      </div>
       <div class="panel-head-row">
         <span class="eyebrow-mono">46-Pose 3D Studio</span>
         <div class="speed" role="group" aria-label="Side" id="sides">
@@ -1039,11 +1078,14 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
       <div class="panel-scroll" id="explore-list"></div>
       <div class="ex-detail" id="ex-detail">
         <div class="ex-detail-head">
-          <div>
+          <div style="min-width:0;flex:1">
             <div class="ex-detail-phase" id="phase">Loading</div>
             <div class="muscles-bar" id="muscles-bar" style="margin-top:3px"></div>
           </div>
-          <button class="btn-mini-volt" id="btn-practice-one">▶ 2 min</button>
+          <div style="display:flex;align-items:center;gap:6px;flex:none">
+            <button class="ex-cues-toggle" id="btn-toggle-cues" type="button">Cues ▾</button>
+            <button class="btn-mini-volt" id="btn-practice-one">▶ 2 min</button>
+          </div>
         </div>
         <ol class="ex-cues" id="cues"></ol>
         <div class="tip-box" style="padding:6px 9px;font-size:11.5px">
@@ -1325,7 +1367,7 @@ import {
   getWeekProgress, recordSessionComplete,
 } from "./session.js?v=61";
 
-const ASSET_V = "61";
+const ASSET_V = "62";
 const qs = new URLSearchParams(location.search);
 const prefs = loadPrefs();
 let PHASES = [], DUR = 1, EX = [], cur = null, side = "R";
@@ -2590,6 +2632,23 @@ $("tog-voice").onclick = () => { coach.unlock(); coach.voiceOn = !coach.voiceOn;
 $("sess-end").onclick = () => { sessState = "idle"; sessInTrans = false; wake.release(); coach.stopSpeech(); coach.stopMusic(); syncModeUI(); };
 $("btn-new-session").onclick = () => { sessState = "idle"; activeTab = "today"; regenerateTodayFlow(); syncModeUI(); };
 $("btn-done-prog").onclick = () => switchTab("programs");
+
+// Mobile portrait bottom-sheet expand/collapse grabbers & Explore cues drawer
+for (const g of document.querySelectorAll(".sheet-grab")) {
+  g.onclick = () => {
+    const panel = document.getElementById(g.dataset.sheet);
+    if (!panel) return;
+    const exp = panel.classList.toggle("sheet-expanded");
+    const lbl = g.querySelector(".sheet-grab-lbl");
+    if (lbl) lbl.textContent = exp ? "Compact ▾" : "Expand ▴";
+  };
+}
+if ($("btn-toggle-cues")) {
+  $("btn-toggle-cues").onclick = () => {
+    const open = $("ex-detail").classList.toggle("open");
+    $("btn-toggle-cues").textContent = open ? "Hide ▴" : "Cues ▾";
+  };
+}
 
 window.addEventListener("keydown", (e) => {
   if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
