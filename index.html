@@ -417,6 +417,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-soft); }
 .pref-row small { display: block; font-size: 11px; color: var(--muted); }
+.voice-grid { display: flex; flex-direction: column; gap: 6px; }
+.voice-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.voice-opt:hover { border-color: var(--border-hi); }
+.voice-opt.active { border-color: var(--volt-border); background: linear-gradient(90deg, var(--volt-dim) 0%, var(--surface) 70%); }
+.voice-opt-name { font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.voice-opt-sub { font-size: 11px; color: var(--muted); }
+.voice-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+.voice-opt.active .voice-dot { background: var(--volt); box-shadow: 0 0 8px rgba(237, 253, 58, 0.55); }
+.btn-hear {
+  border: 1px solid var(--border-hi); border-radius: 999px; padding: 4px 10px;
+  background: var(--surface-2); color: var(--ink-soft); font: 600 11px var(--font-ui);
+  cursor: pointer; white-space: nowrap;
+}
+.btn-hear:hover { border-color: var(--volt-border); color: var(--volt); }
 .hist-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 8px 10px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border);
@@ -837,10 +856,16 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
           <span class="today-pill"><span class="today-dot"></span>Today</span>
           <span class="eyebrow-mono" id="today-greet">Daily Session</span>
         </div>
-        <button class="btn-shuffle" id="btn-shuffle" title="Generate a fresh randomized routine">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-          Shuffle
-        </button>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="btn-shuffle" id="btn-voice-quick" title="Switch & preview coaching voice">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span id="quick-voice-name">Sarah</span>
+          </button>
+          <button class="btn-shuffle" id="btn-shuffle" title="Generate a fresh randomized routine">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            Shuffle
+          </button>
+        </div>
       </div>
 
       <div style="flex:none">
@@ -973,6 +998,10 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
         <div class="pref-card">
           <div class="eyebrow-mono">This Week</div>
           <div class="complete-week" id="prof-week" style="justify-content:space-between;width:100%"></div>
+        </div>
+        <div class="pref-card">
+          <div class="eyebrow-mono">Studio Voice Coach (Female)</div>
+          <div class="voice-grid" id="voice-grid"></div>
         </div>
         <div class="pref-card">
           <div class="eyebrow-mono">Comfort & Audio Defaults</div>
@@ -1144,12 +1173,12 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { isGymClothing, styleGymClothing } from "./outfit.js";
 import { getMuscleMask, getMuscleLabels, makeMatTexture } from "./muscles.js";
 import {
-  FOCUS_META, PROGRAMS, generateSession, buildSessionPlan, buildProgramPlan, buildSinglePosePlan,
+  FOCUS_META, PROGRAMS, STUDIO_VOICES, generateSession, buildSessionPlan, buildProgramPlan, buildSinglePosePlan,
   swapSessionItem, mapPoseTimeToClipTime, formatClock, SoundCoach, WakeKeeper,
   loadPrefs, savePrefs, loadStats, getWeekProgress, recordSessionComplete,
 } from "./session.js";
 
-const ASSET_V = "56";
+const ASSET_V = "57";
 const qs = new URLSearchParams(location.search);
 const prefs = loadPrefs();
 let PHASES = [], DUR = 1, EX = [], cur = null, side = "R";
@@ -1190,6 +1219,7 @@ let idleTimer = null;
 const coach = new SoundCoach();
 coach.chimesOn = prefs.chimesOn !== false;
 coach.voiceOn = prefs.voiceOn !== false;
+coach.setVoice(prefs.voiceId || "sarah");
 const wake = new WakeKeeper();
 
 const $ = (id) => document.getElementById(id);
@@ -1974,6 +2004,7 @@ function renderProgressTab() {
   $("pref-chimes").setAttribute("aria-pressed", String(coach.chimesOn));
   $("pref-theme").textContent = themeMode === "dark" ? "Dark" : "Light";
   $("pref-theme").setAttribute("aria-pressed", String(themeMode === "light"));
+  renderVoicePicker();
 
   const hBox = $("prof-history");
   hBox.innerHTML = "";
@@ -1987,6 +2018,37 @@ function renderProgressTab() {
       row.innerHTML = `<div><b>${h.title}</b></div><span>${h.minutes}m · ${h.poses} poses · ${h.date}</span>`;
       hBox.appendChild(row);
     }
+  }
+}
+
+function renderVoicePicker() {
+  const curV = STUDIO_VOICES.find((v) => v.id === coach.voiceId) || STUDIO_VOICES[0];
+  if ($("quick-voice-name")) $("quick-voice-name").textContent = curV.name;
+  if ($("tog-voice")) $("tog-voice").textContent = coach.voiceOn ? `Voice · ${curV.name}` : "Voice Off";
+  const grid = $("voice-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  for (const v of STUDIO_VOICES) {
+    const row = document.createElement("div");
+    row.className = "voice-opt" + (v.id === coach.voiceId ? " active" : "");
+    row.innerHTML = `
+      <div>
+        <div class="voice-opt-name"><span class="voice-dot"></span>${v.name}</div>
+        <div class="voice-opt-sub">${v.subtitle}</div>
+      </div>
+      <button class="btn-hear" type="button">▶ Hear</button>`;
+    row.onclick = (e) => {
+      coach.setVoice(v.id);
+      savePrefs({ voiceId: v.id });
+      renderVoicePicker();
+      if (e.target.closest(".btn-hear")) {
+        e.stopPropagation();
+        coach.previewVoice(v.id);
+      } else {
+        coach.previewVoice(v.id);
+      }
+    };
+    grid.appendChild(row);
   }
 }
 
@@ -2063,11 +2125,15 @@ async function startSessionStep(idx, withTrans = true) {
     coach.chimeSwitch();
     $("trans-label").textContent = st.transitionLabel || `Up next · ${st.ex.title}`;
     $("trans-sub").textContent = st.side === "L" ? "Take your time and switch to your left side" : `${formatClock(st.duration)} gentle hold · settle in comfortably`;
-    coach.speak(st.side === "L" ? `Take your time and switch to your left side for ${st.ex.title}` : `Next stretch: ${st.ex.title}. Take your time getting into position.`);
+    if (st.side === "L") {
+      coach.playVoiceClips(["_switch_left"], `Take your time and switch to your left side for ${st.ex.title}`);
+    } else {
+      coach.playVoiceClips([st.ex.id], `${st.ex.title}. ${st.ex.cues[0] || ""}`);
+    }
   } else {
     coach.chimeStart();
-    const sTxt = st.side === "R" ? "right side" : st.side === "L" ? "left side" : "";
-    coach.speak(`${st.ex.title}${sTxt ? ", " + sTxt : ""}. ${st.ex.cues[0] || ""}`);
+    const sClip = st.side === "R" ? "_right_side" : (st.side === "L" ? "_left_side" : null);
+    coach.playVoiceClips([st.ex.id, sClip], `${st.ex.title}. ${st.ex.cues[0] || ""}`);
   }
   updateSessionUI();
   syncModeUI();
@@ -2078,7 +2144,7 @@ function finishSession() {
   sessInTrans = false;
   wake.release();
   coach.chimeComplete();
-  coach.speak("Session complete. Wonderful work today.");
+  coach.playVoiceClips(["_complete"], "Session complete. Wonderful work today.");
   const st = recordSessionComplete(Math.max(sessActualSec, sessPlan.totalSec * 0.5), {
     title: sessPlan.title, poses: sessPlan.items.length, programId: sessPlan.programId,
   });
@@ -2180,6 +2246,14 @@ $("focus-pills").onclick = (e) => {
   regenerateTodayFlow();
 };
 $("btn-shuffle").onclick = regenerateTodayFlow;
+$("btn-voice-quick").onclick = () => {
+  const idx = STUDIO_VOICES.findIndex((v) => v.id === coach.voiceId);
+  const next = STUDIO_VOICES[(idx + 1) % STUDIO_VOICES.length];
+  coach.setVoice(next.id);
+  savePrefs({ voiceId: next.id });
+  renderVoicePicker();
+  coach.previewVoice(next.id);
+};
 $("btn-start-flow").onclick = () => launchPlanSession(sessPlan, false);
 $("btn-launch-tv").onclick = () => launchPlanSession(sessPlan, true);
 $("btn-practice-one").onclick = () => { if (cur) launchPlanSession(buildSinglePosePlan(cur, 120), false); };
@@ -2203,7 +2277,7 @@ $("sess-next").onclick = () => { bumpChrome(); startSessionStep(sessStepIdx + 1,
 $("btn-skip-trans").onclick = () => { if (!sessInTrans) return; sessInTrans = false; sessTransRem = 0; coach.chimeStart(); updateSessionUI(); syncModeUI(); };
 $("sess-plus30").onclick = () => { if (sessState !== "active") return; sessPlan.steps[sessStepIdx].duration += 30; bumpChrome(); updateSessionUI(); };
 $("tog-chimes").onclick = () => { coach.unlock(); coach.chimesOn = !coach.chimesOn; savePrefs({ chimesOn: coach.chimesOn }); $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn)); if (coach.chimesOn) coach.chimeHalfway(); };
-$("tog-voice").onclick = () => { coach.unlock(); coach.voiceOn = !coach.voiceOn; savePrefs({ voiceOn: coach.voiceOn }); $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn)); if (!coach.voiceOn) coach.stopSpeech(); };
+$("tog-voice").onclick = () => { coach.unlock(); coach.voiceOn = !coach.voiceOn; savePrefs({ voiceOn: coach.voiceOn }); $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn)); if (!coach.voiceOn) coach.stopSpeech(); renderVoicePicker(); };
 $("sess-end").onclick = () => { sessState = "idle"; sessInTrans = false; wake.release(); coach.stopSpeech(); syncModeUI(); };
 $("btn-new-session").onclick = () => { sessState = "idle"; activeTab = "today"; regenerateTodayFlow(); syncModeUI(); };
 $("btn-done-prog").onclick = () => switchTab("programs");
@@ -2236,6 +2310,7 @@ Promise.all([
   $("tog-muscles").hidden = (activeModelKey !== "studio");
   $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn));
   $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn));
+  renderVoicePicker();
 
   sessPlan = generateSession(EX, {
     targetMinutes: sessTargetMin, focus: sessFocus,
@@ -2300,8 +2375,8 @@ function frame() {
         if (sessTransRem <= 0) {
           sessInTrans = false; sessTransRem = 0;
           coach.chimeStart();
-          const sTxt = st.side === "R" ? "right side" : st.side === "L" ? "left side" : "";
-          coach.speak(`Begin ${st.ex.title}${sTxt ? ", " + sTxt : ""}.`);
+          const sClip = st.side === "R" ? "_right_side" : (st.side === "L" ? "_left_side" : null);
+          if (sClip) coach.playVoiceClips([sClip], "");
           bumpChrome();
         }
       } else {
@@ -2311,16 +2386,16 @@ function frame() {
         if (!sessHalfwayChimed && sessStepElapsed >= st.duration * 0.5 && st.duration >= 90) {
           sessHalfwayChimed = true;
           coach.chimeHalfway();
-          coach.speak("Halfway. Soften into your breath.");
+          coach.playVoiceClips(["_halfway"], "Halfway. Soften into your breath.");
         }
         if (!sessFinal15Spoken && rem <= 15 && st.duration >= 60) {
           sessFinal15Spoken = true;
-          coach.speak("Fifteen seconds left.");
+          coach.playVoiceClips(["_fifteen"], "Fifteen seconds left.");
         }
         if (!sessReleaseSpoken && rem <= 4.5 && st.duration >= 30) {
           sessReleaseSpoken = true;
           coach.chimeRelease();
-          coach.speak("Slowly release out of the pose.");
+          coach.playVoiceClips(["_release"], "Slowly release out of the pose.");
         }
         if (sessStepElapsed >= st.duration) {
           startSessionStep(sessStepIdx + 1, true).catch((e) => diag(e.message));

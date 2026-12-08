@@ -384,12 +384,27 @@ export function formatClock(sec) {
 /**
  * Pure Web Audio Tibetan singing-bowl chimes + optional calm SpeechSynthesis voice cues.
  */
+export const STUDIO_VOICES = [
+  { id: "sarah", name: "Sarah", subtitle: "Warm & Reassuring · US" },
+  { id: "lily", name: "Lily", subtitle: "Soft & Velvety · UK" },
+  { id: "alice", name: "Alice", subtitle: "Clear & Calm · UK" },
+];
+
+const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
 export class SoundCoach {
   constructor() {
     this.chimesOn = true;
     this.voiceOn = true; // Default ON for eyes-free mat/TV sessions
+    this.voiceId = "sarah";
     this.ctx = null;
     this._voice = null;
+    this._queue = [];
+    this._player = typeof Audio !== "undefined" ? new Audio() : null;
+    if (this._player) {
+      this._player.preload = "auto";
+      this._player.addEventListener("ended", () => this._drainQueue());
+    }
   }
 
   _ensureCtx() {
@@ -415,6 +430,13 @@ export class SoundCoach {
         s.start(0);
       } catch {}
     }
+    if (this._player && !this._unlockedAudio) {
+      try {
+        this._player.src = SILENT_WAV;
+        const p = this._player.play();
+        if (p && p.then) p.then(() => { this._unlockedAudio = true; }).catch(() => {});
+      } catch {}
+    }
     this._pickVoice();
   }
 
@@ -425,11 +447,64 @@ export class SoundCoach {
       const list = window.speechSynthesis.getVoices() || [];
       const en = list.filter((v) => /^en/i.test(v.lang));
       this._voice =
-        en.find((v) => /samantha|ava|allison|serena|daniel|karen|natural|enhanced/i.test(v.name)) ||
+        en.find((v) => /samantha|ava|allison|serena|karen|natural|enhanced/i.test(v.name)) ||
         en.find((v) => /google us english|google uk english/i.test(v.name)) ||
         en[0] || null;
     } catch {}
     return this._voice;
+  }
+
+  setVoice(voiceId) {
+    if (STUDIO_VOICES.some((v) => v.id === voiceId)) this.voiceId = voiceId;
+  }
+
+  _drainQueue() {
+    if (!this._queue.length || !this._player) return;
+    const next = this._queue.shift();
+    this._playUrl(next.url, next.fallbackText);
+  }
+
+  _playUrl(url, fallbackText) {
+    if (!this._player) {
+      if (fallbackText) this._speakFallback(fallbackText);
+      return;
+    }
+    try {
+      this._player.src = url;
+      this._player.volume = 0.96;
+      const p = this._player.play();
+      if (p && p.catch) {
+        p.catch(() => {
+          if (fallbackText) this._speakFallback(fallbackText);
+        });
+      }
+    } catch {
+      if (fallbackText) this._speakFallback(fallbackText);
+    }
+  }
+
+  /** Play one or more pre-generated ElevenLabs studio MP3 clips cleanly in sequence. */
+  playVoiceClips(keys, fallbackText = "") {
+    if (!this.voiceOn) return;
+    const arr = Array.isArray(keys) ? keys.filter(Boolean) : [keys].filter(Boolean);
+    if (!arr.length) return;
+    this.stopSpeech();
+    const vid = this.voiceId || "sarah";
+    const items = arr.map((k, idx) => ({
+      url: `./audio/${vid}/${k}.mp3`,
+      fallbackText: idx === 0 ? fallbackText : "",
+    }));
+    const first = items.shift();
+    this._queue = items;
+    this._playUrl(first.url, first.fallbackText);
+  }
+
+  /** Audition a specific studio female voice immediately (works even if voice toggle is off). */
+  previewVoice(voiceId) {
+    this.setVoice(voiceId);
+    this.unlock();
+    this.stopSpeech();
+    this._playUrl(`./audio/${this.voiceId}/_preview.mp3`, "Take a slow breath in, and let your shoulders soften.");
   }
 
   playBell(freq = 261.63, duration = 2.8, gainPeak = 0.22) {
@@ -437,7 +512,6 @@ export class SoundCoach {
     const ctx = this._ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
-    // Singing-bowl harmonic partials (warm fundamental + octave + soft fifth shimmer)
     const partials = [
       [1.0, 1.0, duration],
       [2.003, 0.34, duration * 0.72],
@@ -458,10 +532,10 @@ export class SoundCoach {
     }
   }
 
-  chimeStart() { this.playBell(261.63, 3.0, 0.22); } // Warm C4 bowl
-  chimeHalfway() { this.playBell(392.0, 2.2, 0.14); } // Soft G4 shimmer
-  chimeRelease() { this.playBell(220.0, 2.4, 0.15); } // Grounding A3 exhale bowl
-  chimeTick() { this.playBell(523.25, 0.45, 0.07); } // Subtle 3-2-1 countdown tap
+  chimeStart() { this.playBell(261.63, 3.0, 0.22); }
+  chimeHalfway() { this.playBell(392.0, 2.2, 0.14); }
+  chimeRelease() { this.playBell(220.0, 2.4, 0.15); }
+  chimeTick() { this.playBell(523.25, 0.45, 0.07); }
   chimeSwitch() {
     this.playBell(293.66, 2.4, 0.18);
     setTimeout(() => this.playBell(392.0, 2.6, 0.17), 260);
@@ -472,7 +546,7 @@ export class SoundCoach {
     setTimeout(() => this.playBell(392.0, 3.6, 0.16), 460);
   }
 
-  speak(text) {
+  _speakFallback(text) {
     if (!this.voiceOn || !("speechSynthesis" in window) || !text) return;
     try {
       window.speechSynthesis.cancel();
@@ -486,7 +560,18 @@ export class SoundCoach {
     } catch {}
   }
 
+  speak(text) {
+    this._speakFallback(text);
+  }
+
   stopSpeech() {
+    this._queue = [];
+    try {
+      if (this._player && !this._player.paused) {
+        this._player.pause();
+        this._player.currentTime = 0;
+      }
+    } catch {}
     try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
   }
 }
@@ -534,6 +619,7 @@ export function loadPrefs() {
     kneeFriendly: false,
     targetMinutes: 20,
     voiceOn: true,
+    voiceId: "sarah",
     chimesOn: true,
     theme: "dark",
   };
