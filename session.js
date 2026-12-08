@@ -39,14 +39,83 @@ export function findHoldWindow(ex) {
   return { start: hold.start, end: hold.end, label: hold.label };
 }
 
-function pickRandom(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
+// Anatomical programming zones for authentic Pliability 4-Phase Full-Body sessions
+const ZONE_MAP = {
+  // Phase 1: Warm-Up & Spine Prep
+  standing_half_moon: "prep", standing_fold: "prep", bear: "prep",
+  cat_pose: "prep", cow_pose: "prep", childs_pose: "prep",
+  down_dog: "prep", wide_down_dog: "prep",
+  // Phase 2: Hips, Glutes & Lower Body
+  dragon: "lower", low_dragon: "lower", pigeon: "lower",
+  lizard: "lower", leaning_lizard: "lower", twisted_lizard: "lower",
+  fragon: "lower", frog: "lower", half_front_split: "lower",
+  bound_angle: "lower", seated_cross_shin: "lower", seated_straddle: "lower",
+  single_leg_fold: "lower", half_seated_frog: "lower",
+  figure4: "lower", happy_baby: "lower",
+  tall_saddle: "lower", saddle: "lower", half_saddle: "lower", toe_saddle: "lower",
+  // Phase 3: Shoulders, Chest & Spine Decompression
+  eagle: "upper", archer: "upper", saddle_archer: "upper", rack: "upper",
+  thread_needle: "upper", childs_shoulders: "upper", puppy_dog: "upper",
+  wrist_leans: "upper", flipped_palm: "upper",
+  sphinx: "spine", thread_flat_needle: "upper", double_flat_needle: "upper", twisted_cross: "upper",
+  cross_body_twist: "spine", double_knee_twist: "spine", supine_twist: "spine", banana: "spine",
+  // Phase 4: Rebound
+  breathing: "rebound",
+};
+
+export const ZONE_LABELS = {
+  prep: "Warm-Up",
+  lower: "Hips & Legs",
+  upper: "Shoulders",
+  spine: "Spine & Twist",
+  rebound: "Rebound",
+};
+
+export function getPoseZone(id) {
+  return ZONE_MAP[id] || "lower";
 }
 
-function shuffleArr(arr) {
+// Deterministic seeded PRNG (mulberry32) so each calendar day drops a consistent fresh routine
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function makeRng(seedStr) {
+  let a = hashStr(seedStr);
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function dateISOOffset(dayDelta = 0) {
+  const d = new Date(Date.now() + dayDelta * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+export function formatTodayLabel() {
+  try {
+    return new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  } catch {
+    return dateISOOffset(0);
+  }
+}
+
+function pickRandom(arr, rng = Math.random) {
+  return arr[Math.floor(rng() * arr.length)];
+}
+
+function shuffleArr(arr, rng = Math.random) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -67,92 +136,158 @@ export function filterBySafety(exercises, { intensity = "gentle", kneeFriendly =
   });
 }
 
-/**
- * Generate a Pliability-style randomized session of ~targetMinutes (default 20 min),
- * filtered for joint safety (default: Gentle), with 2-3 min holds, ordered naturally through postures,
- * ending with a calm Breathing Meditation rebound on 15+ min sessions.
- */
-export function generateSession(exercises, { targetMinutes = 20, focus = "full", intensity = "gentle", kneeFriendly = false } = {}) {
+function buildCoreRoutine(exercises, { targetMinutes, focus, intensity, kneeFriendly, seedKey, avoidIds = new Set() }) {
+  const rng = makeRng(seedKey);
   const targetSec = targetMinutes * 60;
   const filterFn = FOCUS_FILTERS[focus] || FOCUS_FILTERS.full;
   const breathing = exercises.find((e) => e.id === "breathing");
   const safeAll = filterBySafety(exercises, { intensity, kneeFriendly });
   let pool = safeAll.filter((e) => e.id !== "breathing" && filterFn(e));
-  // If a narrow focus + kneeFriendly combo has fewer than 4 exercises, gently broaden within safeAll
-  if (pool.length < 4) {
+  if (pool.length < 5) {
     const extra = safeAll.filter((e) => e.id !== "breathing" && !pool.some((p) => p.id === e.id));
+    pool = [...pool, ...extra];
+  }
+  // For 40-min deep sessions, if gentle+kneeFriendly pool is compact, include all safe exercises so we never run dry
+  if (targetMinutes >= 35 && pool.length < 11) {
+    const extra = filterBySafety(exercises, { intensity: intensity === "gentle" ? "balanced" : intensity, kneeFriendly })
+      .filter((e) => e.id !== "breathing" && !pool.some((p) => p.id === e.id));
     pool = [...pool, ...extra];
   }
 
   const includeRebound = !!breathing && targetMinutes >= 15;
-  const reboundSec = includeRebound ? (targetMinutes >= 20 ? 120 : 90) : 0;
-  const workBudget = Math.max(300, targetSec - reboundSec);
+  const reboundSec = includeRebound
+    ? (targetMinutes >= 40 ? 210 : (targetMinutes >= 30 ? 150 : (targetMinutes >= 20 ? 120 : 90)))
+    : 0;
+  const workBudget = Math.max(420, targetSec - reboundSec);
 
   const chosen = [];
   const usedIds = new Set();
   const clusterCounts = {};
-  const famCounts = {};
+  const zoneCounts = { prep: 0, lower: 0, upper: 0, spine: 0 };
   let accSec = 0;
 
-  const shuffled = shuffleArr(pool);
+  // Authentic Pliability Full-Body Zone Quotas (scales naturally between 15m, 20m Daily, 30m, and 40m Deep/Warrior!)
+  const zoneQuota = focus === "full"
+    ? (targetMinutes >= 38
+        ? { prep: 2, lower: 5, upper: 2, spine: 3 }
+        : targetMinutes >= 28
+          ? { prep: 1, lower: 4, upper: 2, spine: 2 }
+          : targetMinutes >= 18
+            ? { prep: 1, lower: 2, upper: 1, spine: 2 }
+            : { prep: 1, lower: 2, upper: 1, spine: 1 })
+    : null;
+
+  const shuffled = shuffleArr(pool, rng);
   const candidates = () => shuffled.filter((e) => !usedIds.has(e.id));
 
   let guard = 0;
-  while (accSec < workBudget - 75 && guard++ < 80) {
+  while (accSec < workBudget - 70 && guard++ < 120) {
     const rem = workBudget - accSec;
     const avail = candidates();
     if (!avail.length) break;
 
     const scored = avail.map((e) => {
       const cl = poseCluster(e.id);
-      const cPen = (clusterCounts[cl] || 0) * 10;
-      const fPen = focus === "full" ? (famCounts[e.family] || 0) * 3 : 0;
-      const sizePen = e.sided && rem < 185 ? 8 : 0;
-      return { e, score: cPen + fPen + sizePen + Math.random() * 2.5 };
+      const z = getPoseZone(e.id);
+      const cPen = (clusterCounts[cl] || 0) * 14;
+      const yesterdayPen = avoidIds.has(e.id) ? 5.5 : 0;
+      let zoneBonus = 0;
+      if (zoneQuota) {
+        const deficit = (zoneQuota[z] || 0) - (zoneCounts[z] || 0);
+        zoneBonus = deficit > 0 ? -9 * deficit : 4;
+      }
+      const sizePen = e.sided && rem < 190 ? 10 : 0;
+      return { e, score: cPen + yesterdayPen + zoneBonus + sizePen + rng() * 2.4 };
     });
     scored.sort((a, b) => a.score - b.score);
     const pick = scored[0].e;
+    const z = getPoseZone(pick.id);
 
     let perSideSec;
     if (pick.sided) {
-      const opts = rem >= 260 ? [90, 120] : [90];
-      perSideSec = pickRandom(opts);
+      // Pliability hold lengths: 90s or 120s per side (longer 2-min holds slightly favored in 40m Deep sessions)
+      const opts = rem >= 260 ? (targetMinutes >= 35 ? [90, 120, 120] : [90, 120]) : [90];
+      perSideSec = pickRandom(opts, rng);
       const totalPair = perSideSec * 2 + 12;
-      if (accSec + totalPair > workBudget + 75 && chosen.length >= 3) {
+      if (accSec + totalPair > workBudget + 85 && chosen.length >= 4) {
         const uni = avail.find((x) => !x.sided && (clusterCounts[poseCluster(x.id)] || 0) === 0);
         if (uni) {
           const d = Math.max(120, Math.min(180, Math.round(rem / 30) * 30));
-          chosen.push({ ex: uni, perSideSec: d });
+          chosen.push({ ex: uni, perSideSec: d, zone: getPoseZone(uni.id) });
           usedIds.add(uni.id);
           accSec += d + 15;
           break;
         }
       }
-      chosen.push({ ex: pick, perSideSec });
+      chosen.push({ ex: pick, perSideSec, zone: z });
       accSec += totalPair + 15;
     } else {
-      const opts = [120, 150, 180];
-      perSideSec = pickRandom(opts);
-      if (rem < 165) perSideSec = 120;
+      const opts = targetMinutes >= 35 ? [120, 150, 180] : [120, 150, 180];
+      perSideSec = pickRandom(opts, rng);
+      if (z === "prep" && targetMinutes <= 20) perSideSec = 120;
+      else if (rem < 165) perSideSec = 120;
       else if (rem < 195) perSideSec = 150;
-      chosen.push({ ex: pick, perSideSec });
+      chosen.push({ ex: pick, perSideSec, zone: z });
       accSec += perSideSec + 15;
     }
 
     usedIds.add(pick.id);
     const cl = poseCluster(pick.id);
     clusterCounts[cl] = (clusterCounts[cl] || 0) + 1;
-    famCounts[pick.family] = (famCounts[pick.family] || 0) + 1;
+    zoneCounts[z] = (zoneCounts[z] || 0) + 1;
   }
 
-  chosen.sort((a, b) => (FLOW_ORDER[a.ex.family] ?? 3) - (FLOW_ORDER[b.ex.family] ?? 3));
+  // Natural Pliability flow progression: Standing -> Kneeling -> Lunges/Hips -> Saddles -> Seated -> Lying -> Rebound
+  // Keeps transitions smooth (zero bouncing up and down off the floor!)
+  chosen.sort((a, b) => {
+    const fa = FLOW_ORDER[a.ex.family] ?? 3;
+    const fb = FLOW_ORDER[b.ex.family] ?? 3;
+    if (fa !== fb) return fa - fb;
+    const za = a.zone === "prep" ? 0 : (a.zone === "lower" ? 1 : 2);
+    const zb = b.zone === "prep" ? 0 : (b.zone === "lower" ? 1 : 2);
+    return za - zb;
+  });
 
   if (includeRebound) {
-    chosen.push({ ex: breathing, perSideSec: reboundSec, isRebound: true });
+    chosen.push({ ex: breathing, perSideSec: reboundSec, isRebound: true, zone: "rebound" });
+  }
+  return chosen;
+}
+
+/**
+ * Generate a Pliability-style Daily Drop session (~20 min standard or ~40 min Deep Full Body),
+ * deterministically seeded per calendar day so each day brings a fresh full-body mix that avoids
+ * repeating yesterday's exact sequence. Passing `mixOffset > 0` shuffles a brand-new alternative mix.
+ */
+export function generateSession(exercises, {
+  targetMinutes = 20, focus = "full", intensity = "gentle", kneeFriendly = false, mixOffset = 0,
+} = {}) {
+  const today = dateISOOffset(0);
+  const yesterday = dateISOOffset(-1);
+  const baseKey = `${focus}:${targetMinutes}:${intensity}:${kneeFriendly ? 1 : 0}`;
+
+  // Compute yesterday's pose set so today's daily mix stays genuinely varied day-to-day
+  let avoidIds = new Set();
+  if (mixOffset === 0) {
+    const yItems = buildCoreRoutine(exercises, {
+      targetMinutes, focus, intensity, kneeFriendly, seedKey: `${yesterday}:${baseKey}:0`,
+    });
+    avoidIds = new Set(yItems.filter((x) => !x.isRebound).map((x) => x.ex.id));
   }
 
+  const chosen = buildCoreRoutine(exercises, {
+    targetMinutes, focus, intensity, kneeFriendly,
+    seedKey: `${today}:${baseKey}:${mixOffset}`,
+    avoidIds,
+  });
+
   const meta = FOCUS_META[focus] || FOCUS_META.full;
-  return buildSessionPlan(chosen, targetMinutes, focus, { intensity, kneeFriendly, title: meta.title });
+  const title = (focus === "full" && targetMinutes >= 38)
+    ? "Deep Full-Body Flow"
+    : meta.title;
+  return buildSessionPlan(chosen, targetMinutes, focus, {
+    intensity, kneeFriendly, title, isDailyDrop: mixOffset === 0,
+  });
 }
 
 /**

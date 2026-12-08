@@ -888,10 +888,10 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
       </div>
 
       <div class="dur-seg" role="group" aria-label="Session duration" id="dur-pills">
-        <button data-min="10" aria-pressed="false">10 min</button>
         <button data-min="15" aria-pressed="false">15 min</button>
         <button data-min="20" aria-pressed="true">20 min</button>
         <button data-min="30" aria-pressed="false">30 min</button>
+        <button data-min="40" aria-pressed="false">40 min</button>
       </div>
 
       <div class="focus-grid" role="group" aria-label="Focus area" id="focus-pills">
@@ -1173,12 +1173,13 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { isGymClothing, styleGymClothing } from "./outfit.js";
 import { getMuscleMask, getMuscleLabels, makeMatTexture } from "./muscles.js";
 import {
-  FOCUS_META, PROGRAMS, STUDIO_VOICES, generateSession, buildSessionPlan, buildProgramPlan, buildSinglePosePlan,
+  FOCUS_META, PROGRAMS, STUDIO_VOICES, ZONE_LABELS, getPoseZone, formatTodayLabel,
+  generateSession, buildSessionPlan, buildProgramPlan, buildSinglePosePlan,
   swapSessionItem, mapPoseTimeToClipTime, formatClock, SoundCoach, WakeKeeper,
   loadPrefs, savePrefs, loadStats, getWeekProgress, recordSessionComplete,
 } from "./session.js";
 
-const ASSET_V = "57";
+const ASSET_V = "58";
 const qs = new URLSearchParams(location.search);
 const prefs = loadPrefs();
 let PHASES = [], DUR = 1, EX = [], cur = null, side = "R";
@@ -1189,10 +1190,11 @@ let showMuscles = qs.get("muscles") === "1";
 // App navigation state: "today" | "programs" | "explore" | "progress"
 let activeTab = (qs.get("mode") === "library" || location.hash.length > 1) ? "explore" : (qs.get("tab") || "today");
 let sessState = "idle"; // "idle" | "active" | "done"
-let sessTargetMin = prefs.targetMinutes || 20;
+let sessTargetMin = [15, 20, 30, 40].includes(prefs.targetMinutes) ? prefs.targetMinutes : 20;
 let sessFocus = "full";
 let sessIntensity = prefs.intensity || "gentle";
 let sessKneeFriendly = !!prefs.kneeFriendly;
+let sessMixOffset = 0;
 let sessPlan = null;
 let sessPreviewGroupIdx = 0;
 let selectedProgId = PROGRAMS[0].id;
@@ -1845,12 +1847,14 @@ for (const nav of [$("top-nav"), $("bottom-nav")]) {
 }
 $("week-pill").onclick = () => switchTab("progress");
 
-function regenerateTodayFlow() {
+function regenerateTodayFlow(resetMix = false) {
+  if (resetMix) sessMixOffset = 0;
   sessPlan = generateSession(EX, {
     targetMinutes: sessTargetMin,
     focus: sessFocus,
     intensity: sessIntensity,
     kneeFriendly: sessKneeFriendly,
+    mixOffset: sessMixOffset,
   });
   sessPreviewGroupIdx = 0;
   renderTodayBuilder();
@@ -1860,7 +1864,7 @@ function regenerateTodayFlow() {
 
 function renderTodayBuilder() {
   renderWeekTracker();
-  $("today-greet").textContent = greetingText();
+  $("today-greet").textContent = formatTodayLabel();
   for (const b of $("level-pills").children) b.setAttribute("aria-pressed", String(b.dataset.level === sessIntensity));
   $("btn-knee-safe").setAttribute("aria-pressed", String(sessKneeFriendly));
   for (const b of $("dur-pills").children) b.setAttribute("aria-pressed", String(Number(b.dataset.min) === sessTargetMin));
@@ -1869,7 +1873,8 @@ function renderTodayBuilder() {
   if (!sessPlan) return;
   $("flow-title").textContent = sessPlan.title || (FOCUS_META[sessFocus]?.title || "Daily Mobility Flow");
   const mins = Math.round(sessPlan.totalSec / 60);
-  $("flow-summary").textContent = `${formatClock(sessPlan.totalSec)} · ${sessPlan.items.length} poses`;
+  const tagTxt = sessMixOffset === 0 ? "Today’s Fresh Mix" : `Custom Mix #${sessMixOffset + 1}`;
+  $("flow-summary").textContent = `${formatClock(sessPlan.totalSec)} · ${sessPlan.items.length} poses · ${tagTxt}`;
   $("btn-start-label").textContent = `Start ${mins}-min Session`;
 
   const list = $("flow-list");
@@ -1877,7 +1882,8 @@ function renderTodayBuilder() {
   sessPlan.items.forEach((item, idx) => {
     const row = document.createElement("div");
     row.className = "flow-row" + (idx === sessPreviewGroupIdx ? " previewing" : "");
-    const sideTxt = item.ex.sided ? `R + L · ${formatClock(item.perSideSec)} each` : `${item.ex.family}`;
+    const zLbl = ZONE_LABELS[item.zone || getPoseZone(item.ex.id)] || item.ex.family;
+    const sideTxt = item.ex.sided ? `${zLbl} · R + L (${formatClock(item.perSideSec)} ea)` : `${zLbl} · ${item.ex.family}`;
     const totalDisp = item.ex.sided ? formatClock(item.perSideSec * 2) : formatClock(item.perSideSec);
     const kneeTag = item.ex.kneeFriendly ? `<span class="tag-safe" style="padding:1px 5px;font-size:8.5px">Knee-Safe</span>` : "";
     row.innerHTML = `<span class="flow-idx">${idx === sessPreviewGroupIdx ? "▶" : idx + 1}</span>
@@ -2227,25 +2233,25 @@ $("level-pills").onclick = (e) => {
   const b = e.target.closest("button[data-level]"); if (!b) return;
   sessIntensity = b.dataset.level;
   savePrefs({ intensity: sessIntensity });
-  regenerateTodayFlow();
+  regenerateTodayFlow(true);
 };
 $("btn-knee-safe").onclick = () => {
   sessKneeFriendly = !sessKneeFriendly;
   savePrefs({ kneeFriendly: sessKneeFriendly });
-  regenerateTodayFlow();
+  regenerateTodayFlow(true);
 };
 $("dur-pills").onclick = (e) => {
   const b = e.target.closest("button[data-min]"); if (!b) return;
   sessTargetMin = Number(b.dataset.min);
   savePrefs({ targetMinutes: sessTargetMin });
-  regenerateTodayFlow();
+  regenerateTodayFlow(true);
 };
 $("focus-pills").onclick = (e) => {
   const b = e.target.closest("button[data-focus]"); if (!b) return;
   sessFocus = b.dataset.focus;
-  regenerateTodayFlow();
+  regenerateTodayFlow(true);
 };
-$("btn-shuffle").onclick = regenerateTodayFlow;
+$("btn-shuffle").onclick = () => { sessMixOffset += 1; regenerateTodayFlow(false); };
 $("btn-voice-quick").onclick = () => {
   const idx = STUDIO_VOICES.findIndex((v) => v.id === coach.voiceId);
   const next = STUDIO_VOICES[(idx + 1) % STUDIO_VOICES.length];

@@ -1,10 +1,10 @@
 name: stretch-app
+region: fra
 static_sites:
   - name: web
-    github:
-      repo: paco-oakvale/stretch-app
+    git:
+      repo_clone_url: https://github.com/paco-oakvale/stretch-app.git
       branch: main
-      deploy_on_push: true
     source_dir: /
     output_dir: /
     index_document: index.html
