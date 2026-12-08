@@ -766,7 +766,7 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
   /* Active Mobile Player */
   body.in-session .topbar { top: calc(16px + env(safe-area-inset-top, 0px)); padding: 0 12px; }
   body.in-session #cam-cluster { display: none; }
-  body.in-session #tog-theme, body.in-session #m-gavin { display: none; }
+  body.in-session #tog-theme { display: none; }
   body.in-session #disp-cluster .chip { padding: 4.5px 9px; font-size: 11px; }
   .upnext-pill { display: none !important; }
   .sess-topbar { top: calc(16px + env(safe-area-inset-top, 0px)); left: 12px; gap: 6px; }
@@ -844,7 +844,6 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
           <button class="chip" id="btn-tv" aria-pressed="false" title="TV / 10-foot cinema mode (T)">TV</button>
           <button class="chip" id="tog-theme" aria-pressed="false" title="Toggle Dark / Light studio">Light</button>
           <button class="chip muscle-on" id="tog-muscles" aria-pressed="false" title="Highlight target muscles">Muscles</button>
-          <button class="chip" id="m-gavin" aria-pressed="false" title="Toggle Gavin figure">Gavin</button>
         </div>
       </div>
     </header>
@@ -1014,6 +1013,10 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
             <button class="chip pill-solid" id="pref-voice" aria-pressed="true">On</button>
           </div>
           <div class="pref-row">
+            <div>Ambient Background Music<small>Soft harmonic pad · ducks for voice</small></div>
+            <button class="chip pill-solid" id="pref-music" aria-pressed="true">On</button>
+          </div>
+          <div class="pref-row">
             <div>Singing-Bowl Chimes<small>Calm start, halfway & switch bells</small></div>
             <button class="chip pill-solid" id="pref-chimes" aria-pressed="true">On</button>
           </div>
@@ -1090,6 +1093,7 @@ body.in-session.tv-mode .trans-sub { font-size: 13.5px; }
       <div class="dock-divider"></div>
       <div class="sess-ctrl">
         <button class="chip" id="sess-plus30" title="Add 30 seconds">+30s</button>
+        <button class="chip" id="tog-music" aria-pressed="true" title="Soft ambient background music">Music</button>
         <button class="chip" id="tog-chimes" aria-pressed="true" title="Singing-bowl chimes">Chimes</button>
         <button class="chip" id="tog-voice" aria-pressed="true" title="Spoken voice cues">Voice</button>
       </div>
@@ -1179,11 +1183,11 @@ import {
   loadPrefs, savePrefs, loadStats, getWeekProgress, recordSessionComplete,
 } from "./session.js";
 
-const ASSET_V = "58";
+const ASSET_V = "59";
 const qs = new URLSearchParams(location.search);
 const prefs = loadPrefs();
 let PHASES = [], DUR = 1, EX = [], cur = null, side = "R";
-let activeModelKey = qs.get("model") === "gavin" ? "gavin" : "studio";
+let activeModelKey = "studio";
 let themeMode = qs.get("theme") || prefs.theme || "dark";
 let showMuscles = qs.get("muscles") === "1";
 
@@ -1221,6 +1225,7 @@ let idleTimer = null;
 const coach = new SoundCoach();
 coach.chimesOn = prefs.chimesOn !== false;
 coach.voiceOn = prefs.voiceOn !== false;
+coach.musicOn = prefs.musicOn !== false;
 coach.setVoice(prefs.voiceId || "sarah");
 const wake = new WakeKeeper();
 
@@ -1673,20 +1678,11 @@ function updateMuscleDisplay() {
 }
 
 async function switchModel(key) {
-  activeModelKey = key;
-  $("m-gavin").setAttribute("aria-pressed", String(key === "gavin"));
-  $("tog-muscles").hidden = (key !== "studio");
-  const rig = await loadRig(key);
+  activeModelKey = "studio";
+  const rig = await loadRig("studio");
   for (const r of Object.values(rigs)) { if (r.root) r.root.visible = (r === rig); }
   activeRig = rig;
-  if (cur) {
-    const file = cur.files[side || "_"] || Object.values(cur.files)[0];
-    const clip = await loadClip(file);
-    rig.mixer.stopAllAction(); rig.action = rig.mixer.clipAction(clip); rig.action.play();
-    seek(t); updateMuscleDisplay();
-  }
 }
-$("m-gavin").onclick = () => switchModel(activeModelKey === "gavin" ? "studio" : "gavin").catch((e) => diag(e.message));
 $("tog-muscles").onclick = () => {
   showMuscles = !showMuscles;
   $("tog-muscles").setAttribute("aria-pressed", String(showMuscles));
@@ -1830,6 +1826,7 @@ function switchTab(tab) {
   sessState = "idle";
   wake.release();
   coach.stopSpeech();
+  coach.stopMusic();
   if (tab === "today" && sessPlan?.items?.[sessPreviewGroupIdx]) {
     const it = sessPlan.items[sessPreviewGroupIdx];
     requestExercise(it.ex.id, it.ex.sided ? "R" : "");
@@ -2006,6 +2003,8 @@ function renderProgressTab() {
   $("pref-knee").setAttribute("aria-pressed", String(sessKneeFriendly));
   $("pref-voice").textContent = coach.voiceOn ? "On" : "Off";
   $("pref-voice").setAttribute("aria-pressed", String(coach.voiceOn));
+  $("pref-music").textContent = coach.musicOn ? "On" : "Off";
+  $("pref-music").setAttribute("aria-pressed", String(coach.musicOn));
   $("pref-chimes").textContent = coach.chimesOn ? "On" : "Off";
   $("pref-chimes").setAttribute("aria-pressed", String(coach.chimesOn));
   $("pref-theme").textContent = themeMode === "dark" ? "Dark" : "Light";
@@ -2108,6 +2107,7 @@ function launchPlanSession(plan, forceTV = false) {
   sessPlan = plan;
   coach.unlock();
   wake.acquire();
+  if (coach.musicOn) coach.startMusic();
   if (forceTV || (window.innerWidth > window.innerHeight && window.innerHeight <= 500)) tvMode = true;
   sessState = "active"; sessPlaying = true; sessActualSec = 0; setSessPlayIcon();
   buildSessionSegs();
@@ -2149,6 +2149,7 @@ function finishSession() {
   sessState = "done";
   sessInTrans = false;
   wake.release();
+  coach.stopMusic();
   coach.chimeComplete();
   coach.playVoiceClips(["_complete"], "Session complete. Wonderful work today.");
   const st = recordSessionComplete(Math.max(sessActualSec, sessPlan.totalSec * 0.5), {
@@ -2274,17 +2275,32 @@ $("explore-filters").onclick = (e) => {
 
 $("pref-knee").onclick = () => { sessKneeFriendly = !sessKneeFriendly; savePrefs({ kneeFriendly: sessKneeFriendly }); regenerateTodayFlow(); renderProgressTab(); };
 $("pref-voice").onclick = () => { coach.unlock(); coach.voiceOn = !coach.voiceOn; savePrefs({ voiceOn: coach.voiceOn }); $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn)); if (!coach.voiceOn) coach.stopSpeech(); renderProgressTab(); };
+$("pref-music").onclick = () => { coach.unlock(); coach.musicOn = !coach.musicOn; savePrefs({ musicOn: coach.musicOn }); $("tog-music").setAttribute("aria-pressed", String(coach.musicOn)); if (!coach.musicOn) coach.stopMusic(); else if (sessState === "active" && sessPlaying) coach.startMusic(); renderProgressTab(); };
 $("pref-chimes").onclick = () => { coach.unlock(); coach.chimesOn = !coach.chimesOn; savePrefs({ chimesOn: coach.chimesOn }); $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn)); if (coach.chimesOn) coach.chimeHalfway(); renderProgressTab(); };
 $("pref-theme").onclick = () => { applyTheme(themeMode === "dark" ? "light" : "dark"); renderProgressTab(); };
 
-$("sess-play").onclick = () => { sessPlaying = !sessPlaying; setSessPlayIcon(); bumpChrome(); };
+$("sess-play").onclick = () => {
+  sessPlaying = !sessPlaying;
+  setSessPlayIcon();
+  if (sessPlaying) { if (coach.musicOn) coach.startMusic(); }
+  else { coach.stopMusic(); }
+  bumpChrome();
+};
 $("sess-prev").onclick = () => { bumpChrome(); startSessionStep(Math.max(0, sessStepIdx - 1), false).catch((e) => diag(e.message)); };
 $("sess-next").onclick = () => { bumpChrome(); startSessionStep(sessStepIdx + 1, false).catch((e) => diag(e.message)); };
 $("btn-skip-trans").onclick = () => { if (!sessInTrans) return; sessInTrans = false; sessTransRem = 0; coach.chimeStart(); updateSessionUI(); syncModeUI(); };
 $("sess-plus30").onclick = () => { if (sessState !== "active") return; sessPlan.steps[sessStepIdx].duration += 30; bumpChrome(); updateSessionUI(); };
+$("tog-music").onclick = () => {
+  coach.unlock();
+  coach.musicOn = !coach.musicOn;
+  savePrefs({ musicOn: coach.musicOn });
+  $("tog-music").setAttribute("aria-pressed", String(coach.musicOn));
+  if (coach.musicOn && sessState === "active" && sessPlaying) coach.startMusic();
+  else coach.stopMusic();
+};
 $("tog-chimes").onclick = () => { coach.unlock(); coach.chimesOn = !coach.chimesOn; savePrefs({ chimesOn: coach.chimesOn }); $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn)); if (coach.chimesOn) coach.chimeHalfway(); };
 $("tog-voice").onclick = () => { coach.unlock(); coach.voiceOn = !coach.voiceOn; savePrefs({ voiceOn: coach.voiceOn }); $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn)); if (!coach.voiceOn) coach.stopSpeech(); renderVoicePicker(); };
-$("sess-end").onclick = () => { sessState = "idle"; sessInTrans = false; wake.release(); coach.stopSpeech(); syncModeUI(); };
+$("sess-end").onclick = () => { sessState = "idle"; sessInTrans = false; wake.release(); coach.stopSpeech(); coach.stopMusic(); syncModeUI(); };
 $("btn-new-session").onclick = () => { sessState = "idle"; activeTab = "today"; regenerateTodayFlow(); syncModeUI(); };
 $("btn-done-prog").onclick = () => switchTab("programs");
 
@@ -2312,8 +2328,8 @@ Promise.all([
   activeRig = rig;
   if (rig.root) rig.root.visible = true;
   applyTheme(themeMode);
-  $("m-gavin").setAttribute("aria-pressed", String(activeModelKey === "gavin"));
-  $("tog-muscles").hidden = (activeModelKey !== "studio");
+  $("tog-muscles").hidden = false;
+  $("tog-music").setAttribute("aria-pressed", String(coach.musicOn));
   $("tog-chimes").setAttribute("aria-pressed", String(coach.chimesOn));
   $("tog-voice").setAttribute("aria-pressed", String(coach.voiceOn));
   renderVoicePicker();

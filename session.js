@@ -531,14 +531,19 @@ export class SoundCoach {
   constructor() {
     this.chimesOn = true;
     this.voiceOn = true; // Default ON for eyes-free mat/TV sessions
+    this.musicOn = true; // Soft Pliability-style ambient pad music
     this.voiceId = "sarah";
     this.ctx = null;
     this._voice = null;
     this._queue = [];
+    this._music = { running: false, master: null, timer: null, step: 0, nodes: [] };
     this._player = typeof Audio !== "undefined" ? new Audio() : null;
     if (this._player) {
       this._player.preload = "auto";
-      this._player.addEventListener("ended", () => this._drainQueue());
+      this._player.addEventListener("ended", () => {
+        if (this._queue.length) this._drainQueue();
+        else this.duckMusic(false);
+      });
     }
   }
 
@@ -624,6 +629,7 @@ export class SoundCoach {
     const arr = Array.isArray(keys) ? keys.filter(Boolean) : [keys].filter(Boolean);
     if (!arr.length) return;
     this.stopSpeech();
+    this.duckMusic(true);
     const vid = this.voiceId || "sarah";
     const items = arr.map((k, idx) => ({
       url: `./audio/${vid}/${k}.mp3`,
@@ -632,6 +638,96 @@ export class SoundCoach {
     const first = items.shift();
     this._queue = items;
     this._playUrl(first.url, first.fallbackText);
+  }
+
+  /** Soft Pliability-style generative ambient pad music (Fmaj9 -> Dm9 -> Bbmaj7 -> C6/9) with voice auto-ducking. */
+  startMusic() {
+    if (!this.musicOn) return;
+    const ctx = this._ensureCtx();
+    if (!ctx || this._music.running) return;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.11, ctx.currentTime + 2.4);
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = "lowpass";
+    lpf.frequency.setValueAtTime(540, ctx.currentTime);
+    lpf.Q.setValueAtTime(0.6, ctx.currentTime);
+    lpf.connect(master);
+    master.connect(ctx.destination);
+
+    this._music = { running: true, master, lpf, timer: null, step: 0, nodes: [] };
+    const CHORDS = [
+      [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
+      [146.83, 220.00, 261.63, 329.63, 349.23], // Dm9
+      [116.54, 174.61, 220.00, 293.66, 349.23], // Bbmaj7
+      [130.81, 196.00, 220.00, 293.66, 329.63], // C6/9
+    ];
+    const playChord = () => {
+      if (!this._music.running || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const chord = CHORDS[this._music.step % CHORDS.length];
+      this._music.step++;
+      const dur = 11.5;
+      chord.forEach((freq, idx) => {
+        for (const detune of [-4, 4]) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = idx === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.detune.setValueAtTime(detune, now);
+          const peak = idx === 0 ? 0.22 : (idx < 3 ? 0.11 : 0.065);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(peak, now + 3.2);
+          g.gain.setValueAtTime(peak * 0.9, now + dur - 3.6);
+          g.gain.linearRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g);
+          g.connect(this._music.lpf);
+          osc.start(now);
+          osc.stop(now + dur + 0.1);
+        }
+      });
+      // Soft sparse felt-bell harmonic shimmer mid-chord
+      const bellFreq = chord[chord.length - 1] * 2.0;
+      const bOsc = this.ctx.createOscillator();
+      const bGain = this.ctx.createGain();
+      bOsc.type = "sine";
+      bOsc.frequency.setValueAtTime(bellFreq, now + 3.6);
+      bGain.gain.setValueAtTime(0.0001, now + 3.6);
+      bGain.gain.linearRampToValueAtTime(0.045, now + 3.72);
+      bGain.gain.exponentialRampToValueAtTime(0.0001, now + 8.4);
+      bOsc.connect(bGain);
+      bGain.connect(this._music.lpf);
+      bOsc.start(now + 3.6);
+      bOsc.stop(now + 8.6);
+    };
+    playChord();
+    this._music.timer = setInterval(playChord, 9400);
+  }
+
+  duckMusic(ducked) {
+    if (!this._music.running || !this._music.master || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const target = ducked ? 0.032 : 0.11;
+    try {
+      this._music.master.gain.cancelScheduledValues(now);
+      this._music.master.gain.setTargetAtTime(target, now, ducked ? 0.18 : 0.65);
+    } catch {}
+  }
+
+  stopMusic() {
+    if (!this._music.running) return;
+    this._music.running = false;
+    if (this._music.timer) { clearInterval(this._music.timer); this._music.timer = null; }
+    if (this._music.master && this.ctx) {
+      const m = this._music.master;
+      const now = this.ctx.currentTime;
+      try {
+        m.gain.cancelScheduledValues(now);
+        m.gain.setTargetAtTime(0.0001, now, 0.25);
+        setTimeout(() => { try { m.disconnect(); } catch {} }, 1200);
+      } catch {}
+    }
+    this._music.master = null;
   }
 
   /** Audition a specific studio female voice immediately (works even if voice toggle is off). */
@@ -701,6 +797,7 @@ export class SoundCoach {
 
   stopSpeech() {
     this._queue = [];
+    this.duckMusic(false);
     try {
       if (this._player && !this._player.paused) {
         this._player.pause();
@@ -756,6 +853,7 @@ export function loadPrefs() {
     voiceOn: true,
     voiceId: "sarah",
     chimesOn: true,
+    musicOn: true,
     theme: "dark",
   };
   try {
